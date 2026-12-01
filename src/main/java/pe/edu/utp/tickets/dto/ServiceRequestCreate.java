@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 
 import pe.edu.utp.tickets.model.RequestType;
 
-// Flujo 2, paso 1: lo que envía el solicitante. El estado y el solicitante NO vienen del cliente.
+// Flujo 1, paso 1: lo que envía el solicitante. El estado y el solicitante NO vienen del cliente.
 public record ServiceRequestCreate(
         @NotNull RequestType type,
         @NotBlank @Size(max = 150) String title,

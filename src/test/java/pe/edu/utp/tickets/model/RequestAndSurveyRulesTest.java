@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import pe.edu.utp.tickets.exception.BusinessRuleException;
 
-/** Pruebas unitarias de las reglas de los flujos 2 y 3 que viven en las entidades (sin Spring ni base). */
+/** Pruebas unitarias de las reglas de los flujos 1 y 3 que viven en las entidades (sin Spring ni base). */
 class RequestAndSurveyRulesTest {
 
     private static final Instant T0 = Instant.parse("2026-12-01T13:00:00Z");
@@ -36,7 +36,7 @@ class RequestAndSurveyRulesTest {
     }
 
     @Test
-    @DisplayName("UT-17 Flujo 2: la solicitud nace PENDING y pide comentario solo por encima de S/ 1 500")
+    @DisplayName("UT-17 Flujo 1: la solicitud nace PENDING y pide comentario solo por encima de S/ 1 500")
     void newRequest_pendingAndCommentRule() {
         assertThat(solicitud("1500.00").getStatus()).isEqualTo(RequestStatus.PENDING);
         assertThat(solicitud("1500.00").requiresApprovalComment()).isFalse();
@@ -44,7 +44,7 @@ class RequestAndSurveyRulesTest {
     }
 
     @Test
-    @DisplayName("UT-18 Flujo 2: una solicitud decidida no se vuelve a decidir")
+    @DisplayName("UT-18 Flujo 1: una solicitud decidida no se vuelve a decidir")
     void decidedRequest_cannotChange() {
         ServiceRequest request = solicitud("100.00");
         request.approve(admin, null, T0);
@@ -55,7 +55,7 @@ class RequestAndSurveyRulesTest {
     }
 
     @Test
-    @DisplayName("UT-19 Flujo 2: solo una solicitud aprobada se enlaza a un ticket")
+    @DisplayName("UT-19 Flujo 1: solo una solicitud aprobada se enlaza a un ticket")
     void onlyApproved_linksTicket() {
         ServiceRequest request = solicitud("100.00");
         assertThatThrownBy(() -> request.linkTicket(cerradoEn(T0))).isInstanceOf(BusinessRuleException.class);

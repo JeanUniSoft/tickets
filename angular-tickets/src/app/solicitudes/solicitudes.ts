@@ -6,7 +6,7 @@ import { Solicitud, SolicitudesRest } from '../servicios/solicitudes-rest';
 import { AuthRest, mensajeError } from '../servicios/auth-rest';
 import { ESTADOS_SOLICITUD, TIPOS_SOLICITUD, clase } from '../servicios/etiquetas';
 
-// Flujo 2 · Lista de solicitudes -> GET /requests?status=
+// Flujo 1 · Lista de solicitudes -> GET /requests?status=
 // ADMIN: bandeja de aprobaciones (por defecto, las pendientes). Los demás: "Mis solicitudes".
 @Component({
   selector: 'app-solicitudes',

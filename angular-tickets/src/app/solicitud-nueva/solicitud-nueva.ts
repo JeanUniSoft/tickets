@@ -6,7 +6,7 @@ import { SolicitudesRest } from '../servicios/solicitudes-rest';
 import { mensajeError } from '../servicios/auth-rest';
 import { TIPOS_SOLICITUD } from '../servicios/etiquetas';
 
-// Flujo 2, paso 1 · Formulario reactivo: registrar una solicitud -> POST /requests
+// Flujo 1, paso 1 · Formulario reactivo: registrar una solicitud -> POST /requests
 @Component({
   selector: 'app-solicitud-nueva',
   imports: [CommonModule, ReactiveFormsModule, RouterLink],

@@ -154,7 +154,7 @@ button.peligro { background: #fff; color: var(--malo); border-color: var(--malo)
 .historial li small { margin-left: 8px; color: var(--suave); }
 .historial li p { margin: 4px 0 0; color: var(--suave); }
 
-/* ───── Flujo 2: estados de la solicitud ───── */
+/* ───── Flujo 1: estados de la solicitud ───── */
 .solicitud-pending   { background: #fff3d6; color: var(--aviso); }
 .solicitud-approved  { background: #e4f4ea; color: var(--bueno); }
 .solicitud-rejected  { background: #fbe9e7; color: var(--malo); }

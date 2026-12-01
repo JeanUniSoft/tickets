@@ -33,7 +33,7 @@ export const routes: Routes = [
     component: TicketDetalle,
     title: 'Detalle del ticket',
   },
-  // Flujo 2 · Solicitud de requerimiento con aprobación
+  // Flujo 1 · Solicitud de requerimiento con aprobación
   {
     path: 'solicitudes',
     component: Solicitudes,

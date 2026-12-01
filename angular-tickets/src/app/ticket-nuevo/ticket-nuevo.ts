@@ -7,7 +7,7 @@ import { Categoria, CategoriasRest } from '../servicios/categorias-rest';
 import { mensajeError } from '../servicios/auth-rest';
 import { PRIORIDADES } from '../servicios/etiquetas';
 
-// Flujo 1 (registro) · Formulario 3 (reactivo): registrar ticket -> POST /tickets
+// Flujo 2 (registro) · Formulario 3 (reactivo): registrar ticket -> POST /tickets
 // (las categorías del combo vienen de GET /categories; el backend calcula la fecha límite según la prioridad)
 @Component({
   selector: 'app-ticket-nuevo',

@@ -8,7 +8,7 @@ import { Categoria, CategoriasRest } from '../servicios/categorias-rest';
 import { AuthRest, mensajeError } from '../servicios/auth-rest';
 import { ESTADOS_SOLICITUD, PRIORIDADES, TIPOS_SOLICITUD, clase } from '../servicios/etiquetas';
 
-// Flujo 2 · Detalle de una solicitud. Según el rol y el estado muestra el siguiente paso:
+// Flujo 1 · Detalle de una solicitud. Según el rol y el estado muestra el siguiente paso:
 //   ADMIN (y no es suya):  aprobar -> PUT /requests/{id}/approval  (genera el ticket)
 //                          rechazar -> PUT /requests/{id}/rejection
 //   Solicitante:           cancelar -> PUT /requests/{id}/cancellation

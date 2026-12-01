@@ -23,10 +23,10 @@ import pe.edu.utp.tickets.model.TicketStatus;
 import pe.edu.utp.tickets.model.User;
 
 /**
- * Flujo 2 · Solicitud de requerimiento con aprobación (aplicación completa + H2).
+ * Flujo 1 · Solicitud de requerimiento con aprobación (aplicación completa + H2).
  * Cada prueba indica entrada, salida esperada y verificación en la base de datos.
  */
-@DisplayName("Flujo 2 · Solicitud de requerimiento con aprobación")
+@DisplayName("Flujo 1 · Solicitud de requerimiento con aprobación")
 class RequestApprovalFlowTest extends BaseIntegrationTest {
 
     private static final MediaType JSON = MediaType.APPLICATION_JSON;

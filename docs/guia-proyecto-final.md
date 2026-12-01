@@ -4,11 +4,11 @@ Rúbrica: **Flujos de negocio 12 pts** (3 flujos distintos, no CRUD, con Angular
 
 | # | Flujo | Quién | Pantallas |
 |---|---|---|---|
-| 1 | **Atención de un ticket** | ana → admin → carlos → ana | Nuevo ticket, Tickets (Mi bandeja), Detalle del ticket |
-| 2 | **Solicitud de requerimiento con aprobación** | ana → admin | Solicitudes / Aprobaciones, Nueva solicitud, Detalle de la solicitud |
+| 1 | **Solicitud de requerimiento con aprobación** | ana → admin | Solicitudes / Aprobaciones, Nueva solicitud, Detalle de la solicitud |
+| 2 | **Atención de un ticket** | ana → admin → carlos → ana | Nuevo ticket, Tickets (Mi bandeja), Detalle del ticket |
 | 3 | **Encuesta de satisfacción y seguimiento** | ana → admin (carlos ve sus resultados) | Detalle del ticket (encuesta), Satisfacción |
 
-Los tres flujos se encadenan: el flujo 2 **genera** un ticket que entra al flujo 1, y cuando el flujo 1 termina (ticket cerrado) empieza el flujo 3.
+Los tres flujos se encadenan: el flujo 1 **genera** un ticket que entra al flujo 2, y cuando el flujo 2 termina (ticket cerrado) empieza el flujo 3.
 
 ## Antes de la clase (5 minutos)
 
@@ -17,21 +17,21 @@ Los tres flujos se encadenan: el flujo 2 **genera** un ticket que entra al flujo
 3. Frontend: `cd angular-tickets && npx ng serve` → http://localhost:4200
 4. Ten tres ventanas (una normal y dos de incógnito) con `ana`, `admin` y `carlos`.
 5. Datos de ejemplo por si algo falla en vivo:
-   - Ticket **#7**: flujo 1 completo (con una reapertura) y flujo 3 completo (nota 2, seguimiento registrado).
-   - Solicitud **#1**: flujo 2 aprobado (S/ 3 200 con comentario) que generó el ticket **#8**, que espera asignación.
+   - Ticket **#7**: flujo 2 completo (con una reapertura) y flujo 3 completo (nota 2, seguimiento registrado).
+   - Solicitud **#1**: flujo 1 aprobado (S/ 3 200 con comentario) que generó el ticket **#8**, que espera asignación.
 
 ## Guion de la demo (≈ 8 min)
 
-### Flujo 2 · Solicitud de requerimiento (empieza aquí: genera el ticket)
+### Flujo 1 · Solicitud de requerimiento (genera el ticket)
 
 | Paso | Usuario | Qué haces | Qué dices |
 |---|---|---|---|
 | 1 | ana | *Solicitudes* → *+ Nueva solicitud*: Equipo, "Monitor adicional", justificación, S/ 1 800 → *Enviar a aprobación* | "La solicitud nace **Pendiente**. El solicitante sale del token. Como cuesta más de S/ 1 500, el aprobador tendrá que justificar." |
 | 2 | admin | *Aprobaciones* → *Revisar* → prioridad **Media**, categoría Hardware → *Aprobar* sin comentario | "El sistema no deja: más de S/ 1 500 exige comentario. Esa regla también está en el backend (400)." |
-| 3 | admin | Escribe el comentario → *Aprobar y generar ticket* | "En **una transacción** la solicitud pasa a **Aprobada** y se **genera un ticket** a nombre de ana con la prioridad elegida. El ticket entra al flujo 1." |
+| 3 | admin | Escribe el comentario → *Aprobar y generar ticket* | "En **una transacción** la solicitud pasa a **Aprobada** y se **genera un ticket** a nombre de ana con la prioridad elegida. El ticket entra al flujo 2." |
 | 4 | (opcional) | Crea otra solicitud y *Rechazar* con motivo | "Rechazar exige motivo. Una solicitud se decide una sola vez: si otro admin intenta aprobarla después, recibe 409." |
 
-### Flujo 1 · Atención del ticket generado
+### Flujo 2 · Atención del ticket generado
 
 | Paso | Usuario | Qué haces | Qué dices |
 |---|---|---|---|
@@ -60,15 +60,15 @@ Un CRUD solo guarda lo que el usuario escribe. Estos flujos **deciden**:
 
 | Flujo | Capa | Archivo | Qué explicar |
 |---|---|---|---|
-| 1 | Entidad | `model/Ticket.java`, `TicketStatus.java`, `Priority.java` | `assignTo`, `resolve`, `close`, `reopen`, `slaStatus`; `moveTo()` valida la transición y lanza `BusinessRuleException` → **409**. |
-| 1 | Servicio | `TicketService.create()`, `TicketWorkflowService` | 1) busca, 2) compara la `version`, 3) comprueba quién es, 4) la entidad aplica la regla, 5) `saveAndFlush` + historial, todo `@Transactional`. |
-| 1 | Controlador | `TicketController` | `POST /tickets`, `PUT /assignment` (ADMIN), `PUT /resolution` (AGENT/ADMIN), `PUT /confirmation`, `GET /history`, `GET ?mine=true`. |
-| 1 | Angular | `ticket-nuevo`, `tickets`, `ticket-detalle` | `computed()` decide qué formulario mostrar (`puedeAsignar`, `puedeResolver`, `puedeConfirmar`); si recibe 409 recarga. |
-| 2 | Entidad | `model/ServiceRequest.java`, `RequestStatus.java`, `RequestType.java` | `approve`, `reject`, `cancel` pasan por `decide()`, que solo acepta `PENDING`; `requiresApprovalComment()` (> S/ 1 500); `linkTicket()`. |
-| 2 | Servicio | `service/ServiceRequestService.java` | `approve()`: versión, no aprobar lo propio (403), comentario si es caro (400), categoría activa, crea el `Ticket` + historial y lo enlaza. |
-| 2 | Repositorio | `ServiceRequestRepository.search()` | JPQL con filtros opcionales (`:requester is null or ...`) y `@EntityGraph`. |
-| 2 | Controlador | `ServiceRequestController` | `GET/POST /requests`, `PUT /approval` y `/rejection` (ADMIN), `PUT /cancellation`; `isAdmin()` lee los roles del token. |
-| 2 | Angular | `solicitudes`, `solicitud-nueva`, `solicitud-detalle`, `solicitudes-rest.ts` | Barra de avance, formulario de decisión (prioridad, categoría, comentario), *Retirar solicitud*. |
+| 1 | Entidad | `model/ServiceRequest.java`, `RequestStatus.java`, `RequestType.java` | `approve`, `reject`, `cancel` pasan por `decide()`, que solo acepta `PENDING`; `requiresApprovalComment()` (> S/ 1 500); `linkTicket()`. |
+| 1 | Servicio | `service/ServiceRequestService.java` | `approve()`: versión, no aprobar lo propio (403), comentario si es caro (400), categoría activa, crea el `Ticket` + historial y lo enlaza. |
+| 1 | Repositorio | `ServiceRequestRepository.search()` | JPQL con filtros opcionales (`:requester is null or ...`) y `@EntityGraph`. |
+| 1 | Controlador | `ServiceRequestController` | `GET/POST /requests`, `PUT /approval` y `/rejection` (ADMIN), `PUT /cancellation`; `isAdmin()` lee los roles del token. |
+| 1 | Angular | `solicitudes`, `solicitud-nueva`, `solicitud-detalle`, `solicitudes-rest.ts` | Barra de avance, formulario de decisión (prioridad, categoría, comentario), *Retirar solicitud*. |
+| 2 | Entidad | `model/Ticket.java`, `TicketStatus.java`, `Priority.java` | `assignTo`, `resolve`, `close`, `reopen`, `slaStatus`; `moveTo()` valida la transición y lanza `BusinessRuleException` → **409**. |
+| 2 | Servicio | `TicketService.create()`, `TicketWorkflowService` | 1) busca, 2) compara la `version`, 3) comprueba quién es, 4) la entidad aplica la regla, 5) `saveAndFlush` + historial, todo `@Transactional`. |
+| 2 | Controlador | `TicketController` | `POST /tickets`, `PUT /assignment` (ADMIN), `PUT /resolution` (AGENT/ADMIN), `PUT /confirmation`, `GET /history`, `GET ?mine=true`. |
+| 2 | Angular | `ticket-nuevo`, `tickets`, `ticket-detalle` | `computed()` decide qué formulario mostrar (`puedeAsignar`, `puedeResolver`, `puedeConfirmar`); si recibe 409 recarga. |
 | 3 | Entidad | `model/SatisfactionSurvey.java` | El constructor valida ticket `CLOSED` y plazo de 7 días; toma al técnico de `ticket.getAssignee()`; `followUpRequired = rating <= 2`; `registerFollowUp()` una sola vez. |
 | 3 | Servicio | `service/SurveyService.java` | `answer()`: solo el creador (403), una sola vez (409), comentario con nota baja (400), historial `RATED`; `followUp()`: historial `FOLLOWED_UP`. |
 | 3 | Repositorio | `SatisfactionSurveyRepository.summaryByAgent()` | JPQL con `count`, `avg`, `sum(case ...)`, `group by` y `select new` (constructor del DTO). |
@@ -80,7 +80,7 @@ Un CRUD solo guarda lo que el usuario escribe. Estos flujos **deciden**:
 
 ## Preguntas probables y respuestas
 
-**¿Por qué son flujos distintos y no uno solo?** — Cada uno tiene su propia entidad, su propio ciclo de vida y sus propios actores: el ticket (atención), la solicitud (aprobación) y la encuesta (satisfacción). Se conectan, pero se pueden usar por separado: una solicitud rechazada nunca llega al flujo 1, y un ticket puede cerrarse sin que nadie lo califique.
+**¿Por qué son flujos distintos y no uno solo?** — Cada uno tiene su propia entidad, su propio ciclo de vida y sus propios actores: el ticket (atención), la solicitud (aprobación) y la encuesta (satisfacción). Se conectan, pero se pueden usar por separado: una solicitud rechazada nunca llega al flujo 2, y un ticket puede cerrarse sin que nadie lo califique.
 
 **¿Qué pasa si dos administradores aprueban la misma solicitud a la vez?** — Bloqueo optimista: el frontend envía la `version` que leyó. El segundo recibe 409 porque la versión ya cambió (y aunque coincidiera, `decide()` rechaza una solicitud que ya no está `PENDING`). Angular recarga y muestra el estado real.
 

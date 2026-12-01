@@ -71,7 +71,7 @@ public class TicketService {
     }
 
     /**
-     * Flujo 1 (registro): registro de un ticket.
+     * Flujo 2 (registro): registro de un ticket.
      * Reglas: la categoría debe existir y estar activa; el creador sale del token; el ticket nace OPEN con su
      * fecha límite calculada por el SLA de la prioridad; y el registro queda en el historial.
      */

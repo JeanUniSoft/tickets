@@ -23,7 +23,7 @@ import pe.edu.utp.tickets.model.TicketStatus;
 import pe.edu.utp.tickets.model.User;
 
 /**
- * Pruebas de integración de los pasos del flujo 1 (atención del ticket) (aplicación completa + H2).
+ * Pruebas de integración de los pasos del flujo 2 (atención del ticket) (aplicación completa + H2).
  * Cada prueba indica entrada, salida esperada y verificación en la base de datos.
  */
 class BusinessProcessesTest extends BaseIntegrationTest {
@@ -56,9 +56,9 @@ class BusinessProcessesTest extends BaseIntegrationTest {
         return userRepository.save(luis);
     }
 
-    // ═════════════════ Flujo 1 (registro): registro de ticket con SLA ═════════════════
+    // ═════════════════ Flujo 2 (registro): registro de ticket con SLA ═════════════════
     @Nested
-    @DisplayName("Flujo 1 · Registro de ticket con SLA")
+    @DisplayName("Flujo 2 · Registro de ticket con SLA")
     class Registro {
 
         // Entrada:         token de ana + ticket HIGH válido
@@ -114,9 +114,9 @@ class BusinessProcessesTest extends BaseIntegrationTest {
         }
     }
 
-    // ═════════════════ Flujo 1 (asignación): asignación y atención ═════════════════
+    // ═════════════════ Flujo 2 (asignación): asignación y atención ═════════════════
     @Nested
-    @DisplayName("Flujo 1 · Asignación y atención")
+    @DisplayName("Flujo 2 · Asignación y atención")
     class Asignacion {
 
         // Entrada:         token de admin + técnico carlos + versión 0
@@ -213,9 +213,9 @@ class BusinessProcessesTest extends BaseIntegrationTest {
         }
     }
 
-    // ═════════════════ Flujo 1 (resolución): resolución y cierre con conformidad ═════════════════
+    // ═════════════════ Flujo 2 (resolución): resolución y cierre con conformidad ═════════════════
     @Nested
-    @DisplayName("Flujo 1 · Resolución y cierre con conformidad")
+    @DisplayName("Flujo 2 · Resolución y cierre con conformidad")
     class Resolucion {
 
         // Entrada:         token de carlos (técnico asignado) + solución + versión 1

@@ -9,9 +9,9 @@ import { Encuesta, EncuestasRest } from '../servicios/encuestas-rest';
 import { ACCIONES, ESTADOS, NOTAS, PRIORIDADES, SLA, clase, estrellas } from '../servicios/etiquetas';
 
 // Pantalla del flujo de atención. Según el rol y el estado muestra el siguiente paso del proceso:
-//   Flujo 1 (asignación) (ADMIN):        asignar técnico         -> PUT /tickets/{id}/assignment
-//   Flujo 1 (resolución) (técnico):      registrar la solución   -> PUT /tickets/{id}/resolution
-//   Flujo 1 (resolución) (solicitante):  aceptar o rechazar      -> PUT /tickets/{id}/confirmation
+//   Flujo 2 (asignación) (ADMIN):        asignar técnico         -> PUT /tickets/{id}/assignment
+//   Flujo 2 (resolución) (técnico):      registrar la solución   -> PUT /tickets/{id}/resolution
+//   Flujo 2 (resolución) (solicitante):  aceptar o rechazar      -> PUT /tickets/{id}/confirmation
 //   Flujo 3 (solicitante):    calificar la atención   -> POST /tickets/{id}/survey  (cuando está cerrado)
 // Además: historial (GET /tickets/{id}/history) y comentarios (GET/POST /tickets/{id}/comments)
 @Component({
@@ -174,7 +174,7 @@ export class TicketDetalle implements OnInit {
     return this.pasos.indexOf(paso) <= this.pasos.indexOf(actual);
   }
 
-  // ───── Flujo 1 (asignación): asignar técnico ─────
+  // ───── Flujo 2 (asignación): asignar técnico ─────
   onAsignar() {
     const t = this.ticket();
     if (!t) return;
@@ -183,7 +183,7 @@ export class TicketDetalle implements OnInit {
       () => this.asignarForm.reset({ assigneeId: '' }));
   }
 
-  // ───── Flujo 1 (solución): registrar la solución ─────
+  // ───── Flujo 2 (solución): registrar la solución ─────
   onResolver() {
     const t = this.ticket();
     if (!t) return;
@@ -192,7 +192,7 @@ export class TicketDetalle implements OnInit {
       () => this.resolverForm.reset());
   }
 
-  // ───── Flujo 1 (conformidad): conformidad del solicitante ─────
+  // ───── Flujo 2 (conformidad): conformidad del solicitante ─────
   onConfirmar(aceptada: boolean) {
     const t = this.ticket();
     if (!t) return;

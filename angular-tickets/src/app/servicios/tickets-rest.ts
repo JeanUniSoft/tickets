@@ -84,24 +84,24 @@ export class TicketsRest {
     return this.http.get<Ticket>(this.urlTickets + '/' + id, { headers: this.auth.cabeceras() });
   }
 
-  // Flujo 1 (registro) · POST /tickets  (TicketController)
+  // Flujo 2 (registro) · POST /tickets  (TicketController)
   crearTicket(nuevo: NuevoTicket): Observable<Ticket> {
     return this.http.post<Ticket>(this.urlTickets, nuevo, { headers: this.auth.cabeceras() });
   }
 
-  // Flujo 1 (asignación) · PUT /tickets/{id}/assignment  (solo ADMIN)
+  // Flujo 2 (asignación) · PUT /tickets/{id}/assignment  (solo ADMIN)
   asignar(id: number, assigneeId: number, version: number): Observable<Ticket> {
     return this.http.put<Ticket>(this.urlTickets + '/' + id + '/assignment',
       { assigneeId: assigneeId, version: version }, { headers: this.auth.cabeceras() });
   }
 
-  // Flujo 1 (resolución) · PUT /tickets/{id}/resolution  (técnico asignado)
+  // Flujo 2 (resolución) · PUT /tickets/{id}/resolution  (técnico asignado)
   resolver(id: number, resolution: string, version: number): Observable<Ticket> {
     return this.http.put<Ticket>(this.urlTickets + '/' + id + '/resolution',
       { resolution: resolution, version: version }, { headers: this.auth.cabeceras() });
   }
 
-  // Flujo 1 (resolución) · PUT /tickets/{id}/confirmation  (solicitante)
+  // Flujo 2 (resolución) · PUT /tickets/{id}/confirmation  (solicitante)
   confirmar(id: number, accepted: boolean, comment: string, version: number): Observable<Ticket> {
     return this.http.put<Ticket>(this.urlTickets + '/' + id + '/confirmation',
       { accepted: accepted, comment: comment, version: version }, { headers: this.auth.cabeceras() });

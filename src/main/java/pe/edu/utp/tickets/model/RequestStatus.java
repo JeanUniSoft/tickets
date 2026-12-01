@@ -1,6 +1,6 @@
 package pe.edu.utp.tickets.model;
 
-// Flujo 2: ciclo de vida de una solicitud de requerimiento
+// Flujo 1: ciclo de vida de una solicitud de requerimiento
 //   PENDING -> APPROVED   (la mesa de ayuda aprueba: se genera un ticket)
 //   PENDING -> REJECTED   (la mesa de ayuda rechaza con motivo)
 //   PENDING -> CANCELLED  (el solicitante la retira)

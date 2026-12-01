@@ -17,7 +17,7 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequest, 
     @EntityGraph(attributePaths = {"requester", "approver", "ticket"})
     Optional<ServiceRequest> findById(Long id);
 
-    // Flujo 2: bandeja de aprobaciones (requester null = todas) o "mis solicitudes" (requester = quien llama).
+    // Flujo 1: bandeja de aprobaciones (requester null = todas) o "mis solicitudes" (requester = quien llama).
     // status null = todos los estados. Las más antiguas primero: se atienden en orden de llegada.
     @EntityGraph(attributePaths = {"requester", "approver", "ticket"})
     @Query("""

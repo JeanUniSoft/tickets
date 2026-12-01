@@ -30,10 +30,10 @@ import pe.edu.utp.tickets.repository.TicketRepository;
 import pe.edu.utp.tickets.repository.UserRepository;
 
 /**
- * Flujo 2 · Solicitud de requerimiento con aprobación.
+ * Flujo 1 · Solicitud de requerimiento con aprobación.
  *
  * <pre>
- *  solicitante --registra--> [PENDING] --aprueba (ADMIN)--> [APPROVED] --genera--> ticket OPEN (flujo 1)
+ *  solicitante --registra--> [PENDING] --aprueba (ADMIN)--> [APPROVED] --genera--> ticket OPEN (flujo 2)
  *                                |
  *                                +--rechaza con motivo (ADMIN)--> [REJECTED]
  *                                +--retira (solicitante)--------> [CANCELLED]
@@ -86,7 +86,7 @@ public class ServiceRequestService {
     /**
      * Paso 2a: la mesa de ayuda aprueba. Reglas: nadie aprueba su propia solicitud; si el costo supera
      * S/ 1 500 el comentario es obligatorio; la categoría debe estar activa. Al aprobar se genera un ticket
-     * del solicitante con la prioridad elegida (entra al flujo 1) y queda enlazado a la solicitud.
+     * del solicitante con la prioridad elegida (entra al flujo 2) y queda enlazado a la solicitud.
      */
     @Transactional
     public ServiceRequestResponse approve(Long id, ApprovalRequest body, String adminUsername) {

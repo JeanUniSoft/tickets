@@ -61,7 +61,7 @@ public class TicketController {
         return ticketService.findById(id);
     }
 
-    // Flujo 1 (registro): registro. El creador sale del token (lo dejó el filtro en el contexto), nunca del cuerpo
+    // Flujo 2 (registro): registro. El creador sale del token (lo dejó el filtro en el contexto), nunca del cuerpo
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TicketResponse create(@Valid @RequestBody TicketRequest request, Authentication authentication) {
@@ -75,7 +75,7 @@ public class TicketController {
         return ticketService.changeStatus(id, request, authentication.getName());
     }
 
-    // Flujo 1 (asignación): asignación y atención (solo la mesa de ayuda asigna)
+    // Flujo 2 (asignación): asignación y atención (solo la mesa de ayuda asigna)
     @PutMapping("/{id}/assignment")
     @PreAuthorize("hasRole('ADMIN')")
     public TicketResponse assign(@PathVariable Long id, @Valid @RequestBody AssignRequest request,
@@ -83,7 +83,7 @@ public class TicketController {
         return workflowService.assign(id, request, authentication.getName());
     }
 
-    // Flujo 1 (solución): el técnico asignado registra la solución (el servicio comprueba que sea él)
+    // Flujo 2 (solución): el técnico asignado registra la solución (el servicio comprueba que sea él)
     @PutMapping("/{id}/resolution")
     @PreAuthorize("hasAnyRole('AGENT', 'ADMIN')")
     public TicketResponse resolve(@PathVariable Long id, @Valid @RequestBody ResolveRequest request,
@@ -91,7 +91,7 @@ public class TicketController {
         return workflowService.resolve(id, request, authentication.getName());
     }
 
-    // Flujo 1 (conformidad): el solicitante acepta o rechaza (el servicio comprueba que sea el creador)
+    // Flujo 2 (conformidad): el solicitante acepta o rechaza (el servicio comprueba que sea el creador)
     @PutMapping("/{id}/confirmation")
     public TicketResponse confirm(@PathVariable Long id, @Valid @RequestBody ConfirmRequest request,
             Authentication authentication) {

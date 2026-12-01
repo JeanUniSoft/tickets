@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthRest, URL_API } from './auth-rest';
 
-// Flujo 2 · Solicitud de requerimiento con aprobación
+// Flujo 1 · Solicitud de requerimiento con aprobación
 export interface Solicitud {
   id: number;
   type: string;

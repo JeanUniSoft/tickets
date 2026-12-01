@@ -26,7 +26,7 @@ class TicketTest {
     }
 
     @Test
-    @DisplayName("UT-10 Flujo 1 (registro): la fecha límite depende de la prioridad (HIGH 4 h, MEDIUM 24 h, LOW 72 h)")
+    @DisplayName("UT-10 Flujo 2 (registro): la fecha límite depende de la prioridad (HIGH 4 h, MEDIUM 24 h, LOW 72 h)")
     void newTicket_dueDateFollowsSla() {
         assertThat(nuevo(Priority.HIGH).getDueAt()).isEqualTo(T0.plus(Duration.ofHours(4)));
         assertThat(nuevo(Priority.MEDIUM).getDueAt()).isEqualTo(T0.plus(Duration.ofHours(24)));
@@ -35,7 +35,7 @@ class TicketTest {
     }
 
     @Test
-    @DisplayName("UT-11 Flujo 1 (asignación): asignar un ticket OPEN lo pasa a IN_PROGRESS con su técnico")
+    @DisplayName("UT-11 Flujo 2 (asignación): asignar un ticket OPEN lo pasa a IN_PROGRESS con su técnico")
     void assign_openTicket_movesToInProgress() {
         Ticket ticket = nuevo(Priority.HIGH);
 
@@ -46,7 +46,7 @@ class TicketTest {
     }
 
     @Test
-    @DisplayName("UT-12 Flujo 1 (asignación): reasignar mantiene IN_PROGRESS; repetir el mismo técnico se rechaza")
+    @DisplayName("UT-12 Flujo 2 (asignación): reasignar mantiene IN_PROGRESS; repetir el mismo técnico se rechaza")
     void reassign_keepsInProgress_sameAgentRejected() {
         Ticket ticket = nuevo(Priority.HIGH);
         ticket.assignTo(carlos);
@@ -59,7 +59,7 @@ class TicketTest {
     }
 
     @Test
-    @DisplayName("UT-13 Flujo 1 (resolución): no se puede resolver un ticket que nadie está atendiendo (OPEN)")
+    @DisplayName("UT-13 Flujo 2 (resolución): no se puede resolver un ticket que nadie está atendiendo (OPEN)")
     void resolve_openTicket_isRejected() {
         Ticket ticket = nuevo(Priority.HIGH);
 
@@ -70,7 +70,7 @@ class TicketTest {
     }
 
     @Test
-    @DisplayName("UT-14 Flujo 1 (resolución): rechazar la solución reabre el ticket y cuenta la reapertura")
+    @DisplayName("UT-14 Flujo 2 (resolución): rechazar la solución reabre el ticket y cuenta la reapertura")
     void reopen_resolvedTicket_backToInProgress() {
         Ticket ticket = nuevo(Priority.HIGH);
         ticket.assignTo(carlos);

@@ -25,7 +25,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @EntityGraph(attributePaths = {"category", "creator", "assignee"})
     Page<Ticket> findByStatus(TicketStatus status, Pageable pageable);
 
-    // Bandeja del técnico (flujo 1, asignación): sus tickets, opcionalmente filtrados por estado
+    // Bandeja del técnico (flujo 2, asignación): sus tickets, opcionalmente filtrados por estado
     @EntityGraph(attributePaths = {"category", "creator", "assignee"})
     @Query("""
             select t from Ticket t

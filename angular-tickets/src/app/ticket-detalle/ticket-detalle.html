@@ -42,7 +42,7 @@
   <section class="tarjeta paso">
     <h2>Siguiente paso</h2>
 
-    <!-- Flujo 1 (asignación): asignación (Formulario reactivo) -->
+    <!-- Flujo 2 (asignación): asignación (Formulario reactivo) -->
     <form *ngIf="puedeAsignar()" class="en-linea" [formGroup]="asignarForm" (ngSubmit)="onAsignar()">
       <div class="campo">
         <label for="assigneeId">{{ t.assignee ? 'Reasignar a otro técnico' : 'Asignar técnico' }}</label>
@@ -61,7 +61,7 @@
       </button>
     </form>
 
-    <!-- Flujo 1 (solución): solución del técnico (Formulario reactivo) -->
+    <!-- Flujo 2 (solución): solución del técnico (Formulario reactivo) -->
     <form *ngIf="puedeResolver()" [formGroup]="resolverForm" (ngSubmit)="onResolver()">
       <div class="campo">
         <label for="resolution">Solución aplicada</label>
@@ -76,7 +76,7 @@
       <button type="submit" [disabled]="resolverForm.invalid || enviando()">Marcar como resuelto</button>
     </form>
 
-    <!-- Flujo 1 (conformidad): conformidad del solicitante (Formulario reactivo) -->
+    <!-- Flujo 2 (conformidad): conformidad del solicitante (Formulario reactivo) -->
     <form *ngIf="puedeConfirmar()" [formGroup]="conformidadForm" (ngSubmit)="onConfirmar(true)">
       <p>¿La solución resolvió tu problema?</p>
       <div class="campo">

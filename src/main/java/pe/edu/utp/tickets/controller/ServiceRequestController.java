@@ -25,7 +25,7 @@ import pe.edu.utp.tickets.dto.VersionRequest;
 import pe.edu.utp.tickets.model.RequestStatus;
 import pe.edu.utp.tickets.service.ServiceRequestService;
 
-// Flujo 2 · Solicitud de requerimiento con aprobación
+// Flujo 1 · Solicitud de requerimiento con aprobación
 @RestController
 @RequestMapping(ApiPaths.V1 + "/requests")
 public class ServiceRequestController {

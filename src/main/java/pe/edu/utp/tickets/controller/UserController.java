@@ -34,7 +34,7 @@ public class UserController {
         return userService.create(request);
     }
 
-    // Técnicos disponibles para el combo de asignación (flujo 1, asignación)
+    // Técnicos disponibles para el combo de asignación (flujo 2, asignación)
     @GetMapping("/agents")
     @PreAuthorize("hasRole('ADMIN')")
     public List<UserResponse> findAgents() {

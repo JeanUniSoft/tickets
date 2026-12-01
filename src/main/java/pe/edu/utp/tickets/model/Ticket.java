@@ -51,16 +51,16 @@ public class Ticket extends AuditableEntity {
     @JoinColumn(name = "creator_id", nullable = false, updatable = false)
     private User creator;
 
-    // Flujo 1 (asignación): técnico responsable (null mientras nadie lo atiende)
+    // Flujo 2 (asignación): técnico responsable (null mientras nadie lo atiende)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assignee_id")
     private User assignee;
 
-    // Flujo 1 (registro): fecha límite según el SLA de la prioridad
+    // Flujo 2 (registro): fecha límite según el SLA de la prioridad
     @Column(name = "due_at", nullable = false)
     private Instant dueAt;
 
-    // Flujo 1 (resolución): solución registrada por el técnico y fechas del cierre
+    // Flujo 2 (resolución): solución registrada por el técnico y fechas del cierre
     @Column(length = 1000)
     private String resolution;
 
@@ -97,7 +97,7 @@ public class Ticket extends AuditableEntity {
         this.dueAt = registeredAt.plus(priority.sla());
     }
 
-    // ───────── Flujo 1 (asignación): asignación y atención ─────────
+    // ───────── Flujo 2 (asignación): asignación y atención ─────────
 
     /** Asigna (o reasigna) el técnico. Si el ticket estaba OPEN, pasa a IN_PROGRESS. */
     public void assignTo(User agent) {
@@ -114,7 +114,7 @@ public class Ticket extends AuditableEntity {
         }
     }
 
-    // ───────── Flujo 1 (resolución): resolución y cierre con conformidad ─────────
+    // ───────── Flujo 2 (resolución): resolución y cierre con conformidad ─────────
 
     /** El técnico registra la solución: IN_PROGRESS -> RESOLVED. */
     public void resolve(String resolution, Instant now) {

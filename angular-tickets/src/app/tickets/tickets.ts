@@ -7,7 +7,7 @@ import { AuthRest, mensajeError } from '../servicios/auth-rest';
 import { ESTADOS, PRIORIDADES, SLA, clase } from '../servicios/etiquetas';
 
 // Formulario 2 (de plantilla): filtro de tickets -> GET /tickets?status=&mine=&page=&size=
-// Un técnico abre por defecto su bandeja (mine=true): los tickets que tiene asignados (flujo 1, asignación)
+// Un técnico abre por defecto su bandeja (mine=true): los tickets que tiene asignados (flujo 2, asignación)
 @Component({
   selector: 'app-tickets',
   imports: [CommonModule, FormsModule, RouterLink],

@@ -20,9 +20,9 @@ import jakarta.persistence.Version;
 import pe.edu.utp.tickets.exception.BusinessRuleException;
 
 /**
- * Flujo 2 · Solicitud de requerimiento con aprobación.
+ * Flujo 1 · Solicitud de requerimiento con aprobación.
  * El usuario pide algo (una laptop, una licencia, un acceso); la mesa de ayuda lo aprueba o lo rechaza.
- * Al aprobarse se genera un ticket que entra al flujo 1 de atención.
+ * Al aprobarse se genera un ticket que entra al flujo 2 de atención.
  */
 @Entity
 @Table(name = "service_requests")

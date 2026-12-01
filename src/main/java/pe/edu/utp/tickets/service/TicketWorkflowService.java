@@ -25,7 +25,7 @@ import pe.edu.utp.tickets.repository.TicketRepository;
 import pe.edu.utp.tickets.repository.UserRepository;
 
 /**
- * Flujo 1 de la mesa de ayuda: atención de un ticket ya registrado:
+ * Flujo 2 de la mesa de ayuda: atención de un ticket ya registrado:
  *
  * <pre>
  *  [OPEN] --asignar (ADMIN)--> [IN_PROGRESS] --resolver (técnico asignado)--> [RESOLVED]
@@ -54,7 +54,7 @@ public class TicketWorkflowService {
         this.historyRepository = historyRepository;
     }
 
-    /** Flujo 1 (asignación): el administrador asigna (o reasigna) un técnico. OPEN pasa a IN_PROGRESS. */
+    /** Flujo 2 (asignación): el administrador asigna (o reasigna) un técnico. OPEN pasa a IN_PROGRESS. */
     @Transactional
     public TicketResponse assign(Long ticketId, AssignRequest request, String adminUsername) {
         Ticket ticket = findTicket(ticketId);
@@ -79,7 +79,7 @@ public class TicketWorkflowService {
         return TicketResponse.from(saved);
     }
 
-    /** Flujo 1 (solución): el técnico asignado (o un ADMIN) registra la solución. IN_PROGRESS -> RESOLVED. */
+    /** Flujo 2 (solución): el técnico asignado (o un ADMIN) registra la solución. IN_PROGRESS -> RESOLVED. */
     @Transactional
     public TicketResponse resolve(Long ticketId, ResolveRequest request, String username) {
         Ticket ticket = findTicket(ticketId);
@@ -100,7 +100,7 @@ public class TicketWorkflowService {
     }
 
     /**
-     * Flujo 1 (conformidad): el solicitante da su conformidad.
+     * Flujo 2 (conformidad): el solicitante da su conformidad.
      * Acepta -> CLOSED. Rechaza (con motivo obligatorio) -> IN_PROGRESS con el mismo técnico.
      */
     @Transactional

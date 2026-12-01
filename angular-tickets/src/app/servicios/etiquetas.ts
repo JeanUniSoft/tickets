@@ -32,7 +32,7 @@ export const ACCIONES: Record<string, string> = {
   FOLLOWED_UP: 'Registró el seguimiento',
 };
 
-// Flujo 2 · Solicitud de requerimiento
+// Flujo 1 · Solicitud de requerimiento
 export const TIPOS_SOLICITUD: Record<string, string> = {
   EQUIPMENT: 'Equipo',
   SOFTWARE: 'Software / licencia',
