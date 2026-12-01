@@ -19,19 +19,18 @@ export class Login {
   error = signal('');
 
   onIngresar(form: NgForm) {
-    console.log('Data del formulario:', form.value);
     const credenciales: Credenciales = {
       username: form.value.username,
       password: form.value.password,
     };
     this.authService.login(credenciales).subscribe({
       next: (data) => {
-        console.log('Datos recibidos del servicio:', data);
-        this.authService.guardarSesion(credenciales.username, data.token);
+        // Se guardan el token, el usuario y sus roles (deciden qué acciones de los procesos se muestran)
+        this.authService.guardarSesion(data);
         this.router.navigate(['/tickets']);
       },
       error: (err) => {
-        console.error('Error al llamar al servicio:', err);
+        console.error('Error al loguearnos:', err);
         this.error.set(mensajeError(err));
       },
     });

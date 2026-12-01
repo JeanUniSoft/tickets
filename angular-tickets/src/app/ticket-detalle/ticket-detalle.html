@@ -4,38 +4,143 @@
 
 <div *ngIf="ticket() as t">
   <section class="tarjeta">
-    <h1>#{{ t.id }} · {{ t.title }}</h1>
+    <div class="encabezado">
+      <h1>#{{ t.id }} · {{ t.title }}</h1>
+      <span class="etiqueta" [ngClass]="clase('estado', t.status)">{{ estados[t.status] }}</span>
+    </div>
+
+    <!-- Avance del proceso -->
+    <ol class="pasos">
+      <li *ngFor="let paso of pasos" [class.hecho]="pasoAlcanzado(paso)" [class.actual]="paso === t.status">
+        <span class="punto"></span>{{ estados[paso] }}
+      </li>
+    </ol>
+
     <p>{{ t.description }}</p>
     <dl class="datos">
-      <div><dt>Estado</dt><dd><span class="etiqueta">{{ t.status }}</span></dd></div>
-      <div><dt>Prioridad</dt><dd>{{ t.priority }}</dd></div>
+      <div><dt>Prioridad</dt><dd><span class="etiqueta" [ngClass]="clase('prioridad', t.priority)">{{ prioridades[t.priority] }}</span></dd></div>
       <div><dt>Categoría</dt><dd>{{ t.category }}</dd></div>
-      <div><dt>Creador</dt><dd>{{ t.creator }}</dd></div>
-      <div><dt>Creado</dt><dd>{{ t.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+      <div><dt>Solicitante</dt><dd>{{ t.creator }}</dd></div>
+      <div><dt>Técnico</dt><dd>{{ t.assignee ?? 'Sin asignar' }}</dd></div>
+      <div><dt>Registrado</dt><dd>{{ t.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+      <div>
+        <dt>Fecha límite (SLA)</dt>
+        <dd>{{ t.dueAt | date: 'dd/MM/yyyy HH:mm' }}
+          <span class="etiqueta" [ngClass]="clase('sla', t.slaStatus)">{{ sla[t.slaStatus] }}</span></dd>
+      </div>
+      <div *ngIf="t.reopenCount > 0"><dt>Reaperturas</dt><dd>{{ t.reopenCount }}</dd></div>
       <div><dt>Versión</dt><dd>{{ t.version }}</dd></div>
     </dl>
   </section>
 
-  <section class="tarjeta">
-    <h2>Cambiar estado <small>(solo ADMIN)</small></h2>
-    <form class="en-linea" #estadoForm="ngForm" (ngSubmit)="onCambiarEstado(estadoForm)">
+  <section class="tarjeta solucion" *ngIf="t.resolution">
+    <h2>Solución registrada <small *ngIf="t.resolvedAt">el {{ t.resolvedAt | date: 'dd/MM/yyyy HH:mm' }}</small></h2>
+    <p>{{ t.resolution }}</p>
+  </section>
+
+  <!-- Siguiente paso del proceso, según el rol -->
+  <section class="tarjeta paso">
+    <h2>Siguiente paso</h2>
+
+    <!-- Flujo 1 (asignación): asignación (Formulario reactivo) -->
+    <form *ngIf="puedeAsignar()" class="en-linea" [formGroup]="asignarForm" (ngSubmit)="onAsignar()">
       <div class="campo">
-        <label for="status">Nuevo estado</label>
-        <select id="status" name="status" ngModel required #status="ngModel">
+        <label for="assigneeId">{{ t.assignee ? 'Reasignar a otro técnico' : 'Asignar técnico' }}</label>
+        <select id="assigneeId" formControlName="assigneeId">
           <option value="">Seleccione…</option>
-          <option value="OPEN">OPEN</option>
-          <option value="IN_PROGRESS">IN_PROGRESS</option>
-          <option value="RESOLVED">RESOLVED</option>
-          <option value="CLOSED">CLOSED</option>
+          <option *ngFor="let tecnico of tecnicos()" [value]="tecnico.id" [disabled]="tecnico.username === t.assignee">
+            {{ tecnico.fullName }} ({{ tecnico.username }})
+          </option>
         </select>
-        <div class="error" *ngIf="status.invalid && status.touched">
-          <div *ngIf="status.errors?.['required']">Estado es obligatorio</div>
+        <div class="error" *ngIf="asignarForm.get('assigneeId')?.touched && asignarForm.get('assigneeId')?.invalid">
+          <small>Elige un técnico</small>
         </div>
       </div>
-      <button type="submit" [disabled]="estadoForm.invalid">Guardar estado</button>
+      <button type="submit" [disabled]="asignarForm.invalid || enviando()">
+        {{ t.assignee ? 'Reasignar' : 'Asignar y pasar a atención' }}
+      </button>
     </form>
-    <p class="aviso bueno" *ngIf="mensajeEstado()">{{ mensajeEstado() }}</p>
-    <p class="aviso malo" *ngIf="errorEstado()">{{ errorEstado() }}</p>
+
+    <!-- Flujo 1 (solución): solución del técnico (Formulario reactivo) -->
+    <form *ngIf="puedeResolver()" [formGroup]="resolverForm" (ngSubmit)="onResolver()">
+      <div class="campo">
+        <label for="resolution">Solución aplicada</label>
+        <textarea id="resolution" formControlName="resolution" rows="3"
+          placeholder="Describe qué hiciste para resolver el problema"></textarea>
+        <div class="error" *ngIf="resolverForm.get('resolution')?.touched && resolverForm.get('resolution')?.invalid">
+          <small *ngIf="resolverForm.get('resolution')?.errors?.['required']">La solución es obligatoria</small>
+          <small *ngIf="resolverForm.get('resolution')?.errors?.['minlength']">Mínimo 10 caracteres</small>
+          <small *ngIf="resolverForm.get('resolution')?.errors?.['maxlength']">Máximo 1000 caracteres</small>
+        </div>
+      </div>
+      <button type="submit" [disabled]="resolverForm.invalid || enviando()">Marcar como resuelto</button>
+    </form>
+
+    <!-- Flujo 1 (conformidad): conformidad del solicitante (Formulario reactivo) -->
+    <form *ngIf="puedeConfirmar()" [formGroup]="conformidadForm" (ngSubmit)="onConfirmar(true)">
+      <p>¿La solución resolvió tu problema?</p>
+      <div class="campo">
+        <label for="comment">Comentario <small>(obligatorio si la rechazas)</small></label>
+        <textarea id="comment" formControlName="comment" rows="2"></textarea>
+      </div>
+      <div class="botones">
+        <button type="submit" [disabled]="enviando()">Aceptar y cerrar</button>
+        <button type="button" class="peligro" [disabled]="enviando()" (click)="onConfirmar(false)">Rechazar y reabrir</button>
+      </div>
+    </form>
+
+    <p class="espera" *ngIf="!puedeAsignar() && !puedeResolver() && !puedeConfirmar()">{{ esperando() }}</p>
+    <p class="aviso bueno" *ngIf="mensajePaso()">{{ mensajePaso() }}</p>
+    <p class="aviso malo" *ngIf="errorPaso()">{{ errorPaso() }}</p>
+  </section>
+
+  <!-- Flujo 3: encuesta de satisfacción (solo con el ticket cerrado) -->
+  <section class="tarjeta paso encuesta" *ngIf="t.status === 'CLOSED'">
+    <h2>Encuesta de satisfacción</h2>
+
+    <form *ngIf="puedeCalificar()" [formGroup]="encuestaForm" (ngSubmit)="onCalificar()">
+      <p>¿Cómo calificas la atención de <strong>{{ t.assignee }}</strong>?</p>
+      <div class="selector-estrellas" role="radiogroup" aria-label="Calificación">
+        <button type="button" *ngFor="let v of valores" class="estrella"
+          [class.llena]="encuestaForm.value.rating >= v" [attr.aria-label]="v + ' de 5'"
+          (click)="encuestaForm.patchValue({ rating: v })">★</button>
+        <span class="suave" *ngIf="encuestaForm.value.rating">{{ notas[encuestaForm.value.rating] }}</span>
+      </div>
+      <div class="campo">
+        <label for="surveyComment">Comentario <small>(obligatorio si la nota es 1 o 2)</small></label>
+        <textarea id="surveyComment" formControlName="comment" rows="2"></textarea>
+      </div>
+      <button type="submit" [disabled]="encuestaForm.invalid || enviando()">Enviar calificación</button>
+    </form>
+
+    <div *ngIf="encuesta() as e">
+      <p class="promedio"><span class="estrellas">{{ estrellas(e.rating) }}</span> {{ notas[e.rating] }}
+        <small class="suave">· {{ e.respondent }} calificó a {{ e.agent }}</small></p>
+      <p *ngIf="e.comment" class="cita">“{{ e.comment }}”</p>
+      <p *ngIf="e.followUpPending"><span class="etiqueta seguimiento-pendiente">Seguimiento pendiente</span>
+        La mesa de ayuda revisará esta calificación.</p>
+      <p *ngIf="e.followUpAt"><span class="etiqueta seguimiento-hecho">Seguimiento hecho</span>
+        {{ e.followUpBy }}: {{ e.followUpNote }}</p>
+    </div>
+
+    <p class="espera" *ngIf="encuesta() === null && !puedeCalificar()">El solicitante aún no califica la atención.</p>
+    <p class="aviso malo" *ngIf="errorEncuesta()">{{ errorEncuesta() }}</p>
+  </section>
+
+  <!-- Trazabilidad -->
+  <section class="tarjeta">
+    <h2>Historial ({{ historial().length }})</h2>
+    <ol class="historial">
+      <li *ngFor="let h of historial()">
+        <span class="etiqueta" [ngClass]="clase('estado', h.toStatus)">{{ estados[h.toStatus] }}</span>
+        <div>
+          <strong>{{ h.actor }}</strong> · {{ acciones[h.action] }}
+          <small>{{ h.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+          <p *ngIf="h.note">{{ h.note }}</p>
+        </div>
+      </li>
+      <li *ngIf="historial().length === 0">Sin movimientos registrados.</li>
+    </ol>
   </section>
 
   <section class="tarjeta">

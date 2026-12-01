@@ -1,0 +1,87 @@
+<p><a routerLink="/solicitudes">← Volver a las solicitudes</a></p>
+
+<p class="aviso malo" *ngIf="error()">{{ error() }}</p>
+
+<div *ngIf="solicitud() as s">
+  <section class="tarjeta">
+    <div class="encabezado">
+      <h1>Solicitud #{{ s.id }} · {{ s.title }}</h1>
+      <span class="etiqueta" [ngClass]="clase('solicitud', s.status)">{{ estados[s.status] }}</span>
+    </div>
+
+    <!-- Avance del flujo -->
+    <ol class="pasos">
+      <li *ngFor="let paso of pasos()" [class.hecho]="paso.hecho" [class.actual]="paso.actual" [class.malo]="paso.malo">
+        <span class="punto"></span>{{ paso.texto }}
+      </li>
+    </ol>
+
+    <p>{{ s.justification }}</p>
+    <dl class="datos">
+      <div><dt>Tipo</dt><dd>{{ tipos[s.type] }}</dd></div>
+      <div><dt>Costo estimado</dt><dd>S/ {{ s.estimatedCost | number: '1.2-2' }}</dd></div>
+      <div><dt>Solicitante</dt><dd>{{ s.requesterName }}</dd></div>
+      <div><dt>Registrada</dt><dd>{{ s.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+      <div *ngIf="s.approver"><dt>Decidió</dt><dd>{{ s.approver }}</dd></div>
+      <div *ngIf="s.decidedAt"><dt>Fecha de decisión</dt><dd>{{ s.decidedAt | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+      <div><dt>Versión</dt><dd>{{ s.version }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="tarjeta solucion" *ngIf="s.decisionComment">
+    <h2>{{ s.status === 'REJECTED' ? 'Motivo del rechazo' : 'Comentario del aprobador' }}</h2>
+    <p>{{ s.decisionComment }}</p>
+  </section>
+
+  <section class="tarjeta paso">
+    <h2>Siguiente paso</h2>
+
+    <!-- Paso 2: decisión de la mesa de ayuda (Formulario reactivo) -->
+    <form *ngIf="puedeDecidir()" [formGroup]="decisionForm" (ngSubmit)="onAprobar()">
+      <p class="suave">Si la apruebas se genera un ticket de atención a nombre de {{ s.requesterName }} con la prioridad y la categoría que elijas.</p>
+      <div class="en-linea">
+        <div class="campo">
+          <label for="priority">Prioridad del ticket</label>
+          <select id="priority" formControlName="priority">
+            <option value="LOW">{{ prioridades['LOW'] }}</option>
+            <option value="MEDIUM">{{ prioridades['MEDIUM'] }}</option>
+            <option value="HIGH">{{ prioridades['HIGH'] }}</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="categoryId">Categoría</label>
+          <select id="categoryId" formControlName="categoryId">
+            <option value="">Seleccione…</option>
+            <option *ngFor="let c of categorias()" [value]="c.id">{{ c.name }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="comment">Comentario
+          <small>{{ s.approvalCommentRequired ? '(obligatorio: cuesta más de S/ 1 500)' : '(obligatorio solo si la rechazas)' }}</small>
+        </label>
+        <textarea id="comment" formControlName="comment" rows="2"></textarea>
+      </div>
+      <div class="botones">
+        <button type="submit" [disabled]="decisionForm.invalid || enviando()">Aprobar y generar ticket</button>
+        <button type="button" class="peligro" [disabled]="enviando()" (click)="onRechazar()">Rechazar</button>
+      </div>
+    </form>
+
+    <div *ngIf="puedeCancelar()">
+      <p class="espera">Tu solicitud espera la aprobación de la mesa de ayuda.</p>
+      <button type="button" class="peligro" [disabled]="enviando()" (click)="onCancelar()">Retirar solicitud</button>
+    </div>
+
+    <p class="espera" *ngIf="s.status === 'PENDING' && !puedeDecidir() && !puedeCancelar()">
+      Esperando la decisión de la mesa de ayuda.
+    </p>
+    <p *ngIf="s.ticketId">
+      Se generó el ticket <a [routerLink]="['/tickets', s.ticketId]">#{{ s.ticketId }}</a>: continúa en el flujo de atención.
+    </p>
+    <p class="espera" *ngIf="s.status === 'REJECTED' || s.status === 'CANCELLED'">El flujo terminó.</p>
+
+    <p class="aviso bueno" *ngIf="mensajePaso()">{{ mensajePaso() }}</p>
+    <p class="aviso malo" *ngIf="errorPaso()">{{ errorPaso() }}</p>
+  </section>
+</div>

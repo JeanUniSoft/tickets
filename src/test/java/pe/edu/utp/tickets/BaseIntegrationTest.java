@@ -17,6 +17,9 @@ import pe.edu.utp.tickets.model.User;
 import pe.edu.utp.tickets.repository.CategoryRepository;
 import pe.edu.utp.tickets.repository.CommentRepository;
 import pe.edu.utp.tickets.repository.RoleRepository;
+import pe.edu.utp.tickets.repository.SatisfactionSurveyRepository;
+import pe.edu.utp.tickets.repository.ServiceRequestRepository;
+import pe.edu.utp.tickets.repository.TicketHistoryRepository;
 import pe.edu.utp.tickets.repository.TicketRepository;
 import pe.edu.utp.tickets.repository.UserRepository;
 import pe.edu.utp.tickets.security.JwtService;
@@ -24,7 +27,8 @@ import pe.edu.utp.tickets.security.JwtService;
 /**
  * Base de las pruebas de integración: levanta la aplicación completa contra H2 y, antes de
  * cada prueba, deja la base con los mismos datos conocidos:
- * usuarios admin (ROLE_ADMIN) y ana (ROLE_USER), la categoría Hardware y un ticket de ana.
+ * usuarios admin (ROLE_ADMIN), carlos (ROLE_AGENT, técnico) y ana (ROLE_USER), la categoría Hardware
+ * y un ticket OPEN de ana.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -47,10 +51,18 @@ abstract class BaseIntegrationTest {
     @Autowired
     protected CommentRepository commentRepository;
     @Autowired
+    protected TicketHistoryRepository historyRepository;
+    @Autowired
+    protected ServiceRequestRepository requestRepository;
+    @Autowired
+    protected SatisfactionSurveyRepository surveyRepository;
+    @Autowired
     protected PasswordEncoder passwordEncoder;
     @Autowired
     protected JwtService jwtService;
 
+    protected User admin;
+    protected User carlos;
     protected User ana;
     protected Category hardware;
     protected Ticket ticket;
@@ -58,6 +70,9 @@ abstract class BaseIntegrationTest {
     @BeforeEach
     void setUpData() {
         // Se borra en orden: primero lo que apunta a otras tablas
+        surveyRepository.deleteAll();
+        requestRepository.deleteAll();
+        historyRepository.deleteAll();
         commentRepository.deleteAll();
         ticketRepository.deleteAll();
         categoryRepository.deleteAll();
@@ -65,8 +80,10 @@ abstract class BaseIntegrationTest {
         roleRepository.deleteAll();
 
         Role adminRole = roleRepository.save(new Role("ROLE_ADMIN"));
+        Role agentRole = roleRepository.save(new Role("ROLE_AGENT"));
         Role userRole = roleRepository.save(new Role("ROLE_USER"));
-        saveUser("admin", "admin123", "Administrador", adminRole);
+        admin = saveUser("admin", "admin123", "Administrador", adminRole);
+        carlos = saveUser("carlos", "carlos123", "Carlos Ríos", agentRole);
         ana = saveUser("ana", "ana123", "Ana Torres", userRole);
 
         hardware = categoryRepository.save(new Category("Hardware", "Equipos y periféricos"));

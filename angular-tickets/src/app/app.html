@@ -3,11 +3,13 @@
   <nav *ngIf="auth.usuario()">
     <a routerLink="/tickets" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Tickets</a>
     <a routerLink="/tickets/nuevo" routerLinkActive="activo">Nuevo ticket</a>
+    <a routerLink="/solicitudes" routerLinkActive="activo">{{ auth.esAdmin() ? 'Aprobaciones' : 'Solicitudes' }}</a>
+    <a *ngIf="auth.esAdmin() || auth.esTecnico()" routerLink="/satisfaccion" routerLinkActive="activo">Satisfacción</a>
     <a routerLink="/categorias" routerLinkActive="activo">Categorías</a>
-    <a routerLink="/usuarios/nuevo" routerLinkActive="activo">Nuevo usuario</a>
+    <a *ngIf="auth.esAdmin()" routerLink="/usuarios/nuevo" routerLinkActive="activo">Nuevo usuario</a>
   </nav>
   <div class="sesion" *ngIf="auth.usuario()">
-    <span>{{ auth.usuario() }}</span>
+    <span>{{ auth.nombre() || auth.usuario() }} <span class="etiqueta">{{ auth.rolVisible() }}</span></span>
     <button type="button" class="secundario" (click)="onSalir()">Salir</button>
   </div>
 </header>

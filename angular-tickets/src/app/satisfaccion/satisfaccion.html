@@ -1,0 +1,74 @@
+<div class="titulo">
+  <h1>Satisfacción del servicio</h1>
+</div>
+<p class="suave">
+  Al cerrar un ticket, el solicitante califica la atención del técnico (1 a 5). Una nota de 1 o 2 abre un seguimiento que la mesa de ayuda debe registrar.
+</p>
+
+<p class="aviso malo" *ngIf="error()">{{ error() }}</p>
+<p class="aviso bueno" *ngIf="mensaje()">{{ mensaje() }}</p>
+
+<!-- Resultado por técnico (JPQL: count, avg, sum) -->
+<div class="resumen">
+  <section class="tarjeta" *ngFor="let r of resumen()">
+    <h2>{{ r.agentName }}</h2>
+    <p class="promedio"><span class="estrellas">{{ estrellas(r.average) }}</span> {{ r.average | number: '1.1-1' }}</p>
+    <p class="suave">{{ r.surveys }} {{ r.surveys === 1 ? 'encuesta' : 'encuestas' }} ·
+      <span [class.malo]="r.lowRatings > 0">{{ r.lowRatings }} con nota baja</span></p>
+  </section>
+  <section class="tarjeta" *ngIf="resumen().length === 0">
+    <p class="espera">Aún no hay encuestas respondidas.</p>
+  </section>
+</div>
+
+<form class="tarjeta en-linea" (ngSubmit)="cargar()">
+  <div class="campo casilla">
+    <label><input type="checkbox" name="soloPendientes" [(ngModel)]="soloPendientes"> Solo las que esperan seguimiento</label>
+  </div>
+  <button type="submit">Buscar</button>
+</form>
+
+<!-- Paso 2: seguimiento de una nota baja (Formulario reactivo, solo ADMIN) -->
+<section class="tarjeta paso" *ngIf="seleccionada() as e">
+  <h2>Seguimiento del ticket #{{ e.ticketId }} <small>nota {{ e.rating }} · {{ e.respondent }}</small></h2>
+  <p class="cita">“{{ e.comment }}”</p>
+  <form [formGroup]="seguimientoForm" (ngSubmit)="onSeguimiento()">
+    <div class="campo">
+      <label for="note">¿Qué hizo la mesa de ayuda?</label>
+      <textarea id="note" formControlName="note" rows="3"
+        placeholder="Ej.: Llamé a la usuaria y acordamos avisar por correo al resolver"></textarea>
+      <div class="error" *ngIf="seguimientoForm.get('note')?.touched && seguimientoForm.get('note')?.invalid">
+        <small *ngIf="seguimientoForm.get('note')?.errors?.['required']">Es obligatorio</small>
+        <small *ngIf="seguimientoForm.get('note')?.errors?.['minlength']">Mínimo 10 caracteres</small>
+      </div>
+    </div>
+    <div class="botones">
+      <button type="submit" [disabled]="seguimientoForm.invalid || enviando()">Registrar seguimiento</button>
+      <button type="button" class="secundario" (click)="seleccionada.set(null)">Cancelar</button>
+    </div>
+  </form>
+  <p class="aviso malo" *ngIf="errorSeguimiento()">{{ errorSeguimiento() }}</p>
+</section>
+
+<table>
+  <thead>
+    <tr><th>Ticket</th><th>Calificación</th><th>Comentario</th><th>Técnico</th><th>Seguimiento</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let e of encuestas()">
+      <td><a [routerLink]="['/tickets', e.ticketId]">#{{ e.ticketId }}</a><br><small class="suave">{{ e.ticketTitle }}</small></td>
+      <td><span class="estrellas">{{ estrellas(e.rating) }}</span><br><small class="suave">{{ notas[e.rating] }} · {{ e.respondent }}</small></td>
+      <td>{{ e.comment ?? '—' }}</td>
+      <td>{{ e.agent }}</td>
+      <td>
+        <span class="etiqueta seguimiento-pendiente" *ngIf="e.followUpPending">Pendiente</span>
+        <span *ngIf="e.followUpAt"><span class="etiqueta seguimiento-hecho">Hecho</span><br><small class="suave">{{ e.followUpNote }}</small></span>
+        <span class="suave" *ngIf="!e.followUpRequired">No requiere</span>
+      </td>
+      <td><button type="button" class="secundario" *ngIf="e.followUpPending && auth.esAdmin()" (click)="elegir(e)">Registrar</button></td>
+    </tr>
+    <tr *ngIf="encuestas().length === 0">
+      <td colspan="6">No hay encuestas con ese filtro.</td>
+    </tr>
+  </tbody>
+</table>

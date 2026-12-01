@@ -5,8 +5,10 @@ import { Router } from '@angular/router';
 import { NuevoTicket, TicketsRest } from '../servicios/tickets-rest';
 import { Categoria, CategoriasRest } from '../servicios/categorias-rest';
 import { mensajeError } from '../servicios/auth-rest';
+import { PRIORIDADES } from '../servicios/etiquetas';
 
-// Formulario 3 (reactivo): crear ticket -> POST /tickets  (las categorías del combo vienen de GET /categories)
+// Flujo 1 (registro) · Formulario 3 (reactivo): registrar ticket -> POST /tickets
+// (las categorías del combo vienen de GET /categories; el backend calcula la fecha límite según la prioridad)
 @Component({
   selector: 'app-ticket-nuevo',
   imports: [CommonModule, ReactiveFormsModule],
@@ -22,6 +24,7 @@ export class TicketNuevo implements OnInit {
   miForm!: FormGroup;
   categorias = signal<Categoria[]>([]);
   error = signal('');
+  readonly prioridades = PRIORIDADES;
 
   constructor(private fb: FormBuilder) {}
 
@@ -34,12 +37,17 @@ export class TicketNuevo implements OnInit {
     });
     this.categoriasService.getCategorias().subscribe({
       next: (data) => this.categorias.set(data),
-      error: (err) => this.error.set(mensajeError(err)),
+      error: (err) => {
+        // Si la sesión expiró (401), manda al login (el interceptor además cierra la sesión)
+        if (err.status === 401) {
+          this.router.navigate(['/login']);
+        }
+        this.error.set(mensajeError(err));
+      },
     });
   }
 
   onSubmit() {
-    console.log('Data:', this.miForm.value);
     const nuevo: NuevoTicket = {
       title: this.miForm.value.title,
       description: this.miForm.value.description,
@@ -48,11 +56,9 @@ export class TicketNuevo implements OnInit {
     };
     this.ticketsService.crearTicket(nuevo).subscribe({
       next: (data) => {
-        console.log('Datos recibidos del servicio:', data);
         this.router.navigate(['/tickets', data.id]);
       },
       error: (err) => {
-        console.error('Error al llamar al servicio:', err);
         this.error.set(mensajeError(err));
       },
     });

@@ -34,8 +34,9 @@
     <div class="campo">
       <label for="role">Rol</label>
       <select id="role" formControlName="role">
-        <option value="USER">USER</option>
-        <option value="ADMIN">ADMIN</option>
+        <option value="USER">Solicitante (USER)</option>
+        <option value="AGENT">Técnico (AGENT)</option>
+        <option value="ADMIN">Mesa de ayuda (ADMIN)</option>
       </select>
     </div>
     <button type="submit" [disabled]="miForm.invalid">Crear usuario</button>

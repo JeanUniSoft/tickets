@@ -33,4 +33,9 @@ export class UsuariosRest {
   crearUsuario(nuevo: NuevoUsuario): Observable<Usuario> {
     return this.http.post<Usuario>(this.urlUsuarios, nuevo, { headers: this.auth.cabeceras() });
   }
+
+  // GET /users/agents  (UserController, solo ADMIN): técnicos para el combo de asignación
+  getTecnicos(): Observable<Usuario[]> {
+    return this.http.get<Usuario[]>(this.urlUsuarios + '/agents', { headers: this.auth.cabeceras() });
+  }
 }

@@ -44,6 +44,11 @@ public class Category extends AuditableEntity {
         return description;
     }
 
+    // Una categoría desactivada se conserva (los tickets antiguos la usan), pero ya no acepta tickets nuevos
+    public void deactivate() {
+        this.active = false;
+    }
+
     public boolean isActive() {
         return active;
     }

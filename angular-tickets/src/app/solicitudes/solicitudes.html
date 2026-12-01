@@ -1,0 +1,43 @@
+<div class="titulo">
+  <h1>{{ auth.esAdmin() ? 'Aprobación de requerimientos' : 'Mis solicitudes de requerimiento' }}</h1>
+  <a class="boton" routerLink="/solicitudes/nueva">+ Nueva solicitud</a>
+</div>
+<p class="suave">
+  Pide un equipo, una licencia o un acceso. La mesa de ayuda la aprueba (se genera un ticket de atención) o la rechaza con un motivo.
+</p>
+
+<form class="tarjeta en-linea" (ngSubmit)="cargar()">
+  <div class="campo">
+    <label for="status">Estado</label>
+    <select id="status" name="status" [(ngModel)]="status">
+      <option value="">Todas</option>
+      <option value="PENDING">{{ estados['PENDING'] }}</option>
+      <option value="APPROVED">{{ estados['APPROVED'] }}</option>
+      <option value="REJECTED">{{ estados['REJECTED'] }}</option>
+      <option value="CANCELLED">{{ estados['CANCELLED'] }}</option>
+    </select>
+  </div>
+  <button type="submit">Buscar</button>
+</form>
+
+<p class="aviso malo" *ngIf="error()">{{ error() }}</p>
+
+<table>
+  <thead>
+    <tr><th>ID</th><th>Requerimiento</th><th>Costo estimado</th><th>Solicitante</th><th>Estado</th><th>Ticket</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let s of solicitudes()">
+      <td>{{ s.id }}</td>
+      <td>{{ s.title }}<br><small class="suave">{{ tipos[s.type] }}</small></td>
+      <td>S/ {{ s.estimatedCost | number: '1.2-2' }}</td>
+      <td>{{ s.requesterName }}<br><small class="suave">{{ s.createdAt | date: 'dd/MM HH:mm' }}</small></td>
+      <td><span class="etiqueta" [ngClass]="clase('solicitud', s.status)">{{ estados[s.status] }}</span></td>
+      <td><a *ngIf="s.ticketId" [routerLink]="['/tickets', s.ticketId]">#{{ s.ticketId }}</a><span *ngIf="!s.ticketId">—</span></td>
+      <td><a [routerLink]="['/solicitudes', s.id]">{{ auth.esAdmin() && s.status === 'PENDING' ? 'Revisar' : 'Ver' }}</a></td>
+    </tr>
+    <tr *ngIf="solicitudes().length === 0">
+      <td colspan="7">No hay solicitudes con ese filtro.</td>
+    </tr>
+  </tbody>
+</table>

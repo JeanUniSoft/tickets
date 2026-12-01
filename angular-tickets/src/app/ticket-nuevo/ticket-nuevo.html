@@ -1,5 +1,5 @@
 <section class="tarjeta">
-  <h1>Nuevo ticket</h1>
+  <h1>Registrar ticket</h1>
   <form [formGroup]="miForm" (ngSubmit)="onSubmit()">
     <div class="campo">
       <label for="title">Título</label>
@@ -20,10 +20,11 @@
     <div class="campo">
       <label for="priority">Prioridad</label>
       <select id="priority" formControlName="priority">
-        <option value="LOW">LOW</option>
-        <option value="MEDIUM">MEDIUM</option>
-        <option value="HIGH">HIGH</option>
+        <option value="LOW">{{ prioridades['LOW'] }}</option>
+        <option value="MEDIUM">{{ prioridades['MEDIUM'] }}</option>
+        <option value="HIGH">{{ prioridades['HIGH'] }}</option>
       </select>
+      <small class="ayuda">El plazo de atención (SLA) empieza a correr al registrar el ticket.</small>
     </div>
     <div class="campo">
       <label for="categoryId">Categoría</label>
@@ -35,7 +36,7 @@
         <small *ngIf="miForm.get('categoryId')?.errors?.['required']">Categoría es obligatoria</small>
       </div>
     </div>
-    <button type="submit" [disabled]="miForm.invalid">Crear ticket</button>
+    <button type="submit" [disabled]="miForm.invalid">Registrar ticket</button>
   </form>
   <p class="aviso malo" *ngIf="error()">{{ error() }}</p>
 </section>

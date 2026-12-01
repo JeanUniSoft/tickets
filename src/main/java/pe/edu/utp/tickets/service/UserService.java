@@ -1,5 +1,7 @@
 package pe.edu.utp.tickets.service;
 
+import java.util.List;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +10,7 @@ import pe.edu.utp.tickets.dto.UserRequest;
 import pe.edu.utp.tickets.dto.UserResponse;
 import pe.edu.utp.tickets.exception.DuplicateResourceException;
 import pe.edu.utp.tickets.model.Role;
+import pe.edu.utp.tickets.model.RoleName;
 import pe.edu.utp.tickets.model.User;
 import pe.edu.utp.tickets.repository.RoleRepository;
 import pe.edu.utp.tickets.repository.UserRepository;
@@ -47,5 +50,11 @@ public class UserService {
         user.addRole(role);
 
         return UserResponse.from(userRepository.save(user));
+    }
+
+    public List<UserResponse> findAgents() {
+        return userRepository.findByRoleName(RoleName.AGENT.authority()).stream()
+                .map(UserResponse::from)
+                .toList();
     }
 }

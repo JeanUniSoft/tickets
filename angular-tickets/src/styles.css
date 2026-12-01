@@ -8,6 +8,7 @@
   --primario: #1f5fa8;
   --malo: #b3261e;
   --bueno: #1b6e3c;
+  --aviso: #8a5a00;
 }
 
 * { box-sizing: border-box; }
@@ -37,7 +38,7 @@ a { color: var(--primario); }
 .barra nav a.activo { background: #e3edf9; color: var(--primario); font-weight: 600; }
 .barra .sesion { display: flex; align-items: center; gap: 10px; color: var(--suave); }
 
-.contenido { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+.contenido { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
 
 h1 { font-size: 1.5rem; margin: 0 0 16px; }
 h2 { font-size: 1.15rem; margin: 0 0 12px; }
@@ -104,3 +105,77 @@ th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color
 .comentarios li { padding: 10px 0; border-bottom: 1px solid var(--borde); }
 .comentarios li small { margin-left: 8px; color: var(--suave); }
 .comentarios li p { margin: 4px 0 0; }
+
+/* ───── Procesos de negocio: colores uniformes en todas las páginas ───── */
+.suave { color: var(--suave); }
+.ayuda { color: var(--suave); font-size: 0.8rem; }
+.titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.boton { display: inline-block; padding: 8px 16px; border-radius: 6px; background: var(--primario); color: #fff; font-weight: 600; text-decoration: none; }
+.botones { display: flex; flex-wrap: wrap; gap: 10px; }
+button.peligro { background: #fff; color: var(--malo); border-color: var(--malo); }
+.campo.casilla { justify-content: flex-end; min-width: auto; }
+.campo.casilla label { display: flex; align-items: center; gap: 6px; margin-top: 30px; font-weight: 600; }
+.campo.casilla input { width: auto; }
+
+.estado-open        { background: #e3edf9; color: #1f5fa8; }
+.estado-in-progress { background: #fff3d6; color: var(--aviso); }
+.estado-resolved    { background: #e6e1fa; color: #4b3a9e; }
+.estado-closed      { background: #e4f4ea; color: var(--bueno); }
+.prioridad-high     { background: #fbe9e7; color: var(--malo); }
+.prioridad-medium   { background: #fff3d6; color: var(--aviso); }
+.prioridad-low      { background: #eef1f4; color: var(--suave); }
+.sla-on-time        { background: #e4f4ea; color: var(--bueno); }
+.sla-met            { background: #e4f4ea; color: var(--bueno); }
+.sla-overdue        { background: #b3261e; color: #fff; }
+.sla-breached       { background: #fbe9e7; color: var(--malo); }
+
+.encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.encabezado h1 { margin: 0; }
+
+/* Barra de avance del proceso: Abierto -> En atención -> Resuelto -> Cerrado */
+.pasos { display: flex; list-style: none; padding: 0; margin: 18px 0; counter-reset: paso; }
+.pasos li { flex: 1; position: relative; text-align: center; font-size: 0.85rem; color: var(--suave); padding-top: 22px; }
+.pasos li::before { content: ''; position: absolute; top: 8px; left: -50%; width: 100%; height: 3px; background: var(--borde); }
+.pasos li:first-child::before { display: none; }
+.pasos .punto { position: absolute; top: 2px; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--borde); z-index: 1; }
+.pasos li.hecho { color: var(--texto); }
+.pasos li.hecho::before { background: var(--primario); }
+.pasos li.hecho .punto { border-color: var(--primario); background: var(--primario); }
+.pasos li.actual { font-weight: 700; color: var(--primario); }
+.pasos li.actual .punto { background: #fff; box-shadow: 0 0 0 4px #e3edf9; }
+
+.tarjeta.paso { border-left: 4px solid var(--primario); }
+.tarjeta.solucion { border-left: 4px solid #4b3a9e; }
+.espera { color: var(--suave); font-style: italic; margin: 0; }
+
+.historial { list-style: none; padding: 0; margin: 0; }
+.historial li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+.historial li .etiqueta { min-width: 96px; text-align: center; }
+.historial li small { margin-left: 8px; color: var(--suave); }
+.historial li p { margin: 4px 0 0; color: var(--suave); }
+
+/* ───── Flujo 2: estados de la solicitud ───── */
+.solicitud-pending   { background: #fff3d6; color: var(--aviso); }
+.solicitud-approved  { background: #e4f4ea; color: var(--bueno); }
+.solicitud-rejected  { background: #fbe9e7; color: var(--malo); }
+.solicitud-cancelled { background: #eef1f4; color: var(--suave); }
+.pasos li.malo { color: var(--malo); }
+.pasos li.malo::before { background: var(--malo); }
+.pasos li.malo .punto { border-color: var(--malo); background: var(--malo); }
+
+/* ───── Flujo 3: estrellas y seguimiento ───── */
+.estrellas { color: #e0a100; letter-spacing: 2px; }
+.selector-estrellas { display: flex; align-items: center; gap: 4px; margin: 0 0 14px; }
+.selector-estrellas .estrella { font-size: 1.8rem; line-height: 1; padding: 2px 6px; background: none; border: none; color: var(--borde); }
+.selector-estrellas .estrella.llena { color: #e0a100; }
+.selector-estrellas .estrella:hover { color: #f0c040; }
+.tarjeta.encuesta { border-left-color: #e0a100; }
+.seguimiento-pendiente { background: #fbe9e7; color: var(--malo); }
+.seguimiento-hecho     { background: #e4f4ea; color: var(--bueno); }
+.promedio { font-size: 1.2rem; font-weight: 700; margin: 0 0 6px; }
+.cita { font-style: italic; color: var(--suave); }
+
+@media (max-width: 700px) {
+  table { display: block; overflow-x: auto; }
+  .pasos li { font-size: 0.72rem; }
+}

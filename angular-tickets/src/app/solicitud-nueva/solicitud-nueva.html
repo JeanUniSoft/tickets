@@ -1,0 +1,46 @@
+<p><a routerLink="/solicitudes">← Volver a las solicitudes</a></p>
+
+<section class="tarjeta">
+  <h1>Nueva solicitud de requerimiento</h1>
+  <form [formGroup]="miForm" (ngSubmit)="onSubmit()">
+    <div class="campo">
+      <label for="type">Tipo</label>
+      <select id="type" formControlName="type">
+        <option value="EQUIPMENT">{{ tipos['EQUIPMENT'] }}</option>
+        <option value="SOFTWARE">{{ tipos['SOFTWARE'] }}</option>
+        <option value="ACCESS">{{ tipos['ACCESS'] }}</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="title">¿Qué necesitas?</label>
+      <input id="title" formControlName="title" placeholder="Ej.: Laptop para diseño gráfico">
+      <div class="error" *ngIf="miForm.get('title')?.touched && miForm.get('title')?.invalid">
+        <small *ngIf="miForm.get('title')?.errors?.['required']">Es obligatorio</small>
+        <small *ngIf="miForm.get('title')?.errors?.['maxlength']">Máximo 150 caracteres</small>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="justification">Justificación</label>
+      <textarea id="justification" formControlName="justification" rows="4"
+        placeholder="Explica para qué lo necesitas"></textarea>
+      <div class="error" *ngIf="miForm.get('justification')?.touched && miForm.get('justification')?.invalid">
+        <small *ngIf="miForm.get('justification')?.errors?.['required']">La justificación es obligatoria</small>
+        <small *ngIf="miForm.get('justification')?.errors?.['minlength']">Mínimo 20 caracteres</small>
+        <small *ngIf="miForm.get('justification')?.errors?.['maxlength']">Máximo 1000 caracteres</small>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="estimatedCost">Costo estimado (S/)</label>
+      <input id="estimatedCost" type="number" step="0.01" min="0" formControlName="estimatedCost">
+      <div class="error" *ngIf="miForm.get('estimatedCost')?.touched && miForm.get('estimatedCost')?.invalid">
+        <small *ngIf="miForm.get('estimatedCost')?.errors?.['required']">El costo es obligatorio (0 si no tiene costo)</small>
+        <small *ngIf="miForm.get('estimatedCost')?.errors?.['min']">No puede ser negativo</small>
+      </div>
+      <small class="ayuda" *ngIf="miForm.value.estimatedCost > limite">
+        Más de S/ {{ limite | number: '1.0-0' }}: quien apruebe deberá justificar su aprobación.
+      </small>
+    </div>
+    <button type="submit" [disabled]="miForm.invalid || enviando()">Enviar a aprobación</button>
+  </form>
+  <p class="aviso malo" *ngIf="error()">{{ error() }}</p>
+</section>

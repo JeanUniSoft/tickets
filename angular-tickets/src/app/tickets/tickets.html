@@ -1,14 +1,17 @@
-<h1>Tickets</h1>
+<div class="titulo">
+  <h1>{{ mine ? 'Mi bandeja de atención' : 'Tickets' }}</h1>
+  <a class="boton" routerLink="/tickets/nuevo">+ Nuevo ticket</a>
+</div>
 
 <form class="tarjeta en-linea" #filtroForm="ngForm" (ngSubmit)="onBuscar(filtroForm)">
   <div class="campo">
     <label for="status">Estado</label>
     <select id="status" name="status" ngModel="">
       <option value="">Todos</option>
-      <option value="OPEN">OPEN</option>
-      <option value="IN_PROGRESS">IN_PROGRESS</option>
-      <option value="RESOLVED">RESOLVED</option>
-      <option value="CLOSED">CLOSED</option>
+      <option value="OPEN">{{ estados['OPEN'] }}</option>
+      <option value="IN_PROGRESS">{{ estados['IN_PROGRESS'] }}</option>
+      <option value="RESOLVED">{{ estados['RESOLVED'] }}</option>
+      <option value="CLOSED">{{ estados['CLOSED'] }}</option>
     </select>
   </div>
   <div class="campo">
@@ -20,6 +23,9 @@
       <div *ngIf="size.errors?.['max']">Máximo 100</div>
     </div>
   </div>
+  <div class="campo casilla" *ngIf="auth.esTecnico() || auth.esAdmin()">
+    <label><input type="checkbox" name="mine" [ngModel]="mine"> Solo asignados a mí</label>
+  </div>
   <button type="submit" [disabled]="filtroForm.invalid">Buscar</button>
 </form>
 
@@ -28,20 +34,24 @@
 <div *ngIf="pagina() as p">
   <table>
     <thead>
-      <tr><th>ID</th><th>Título</th><th>Estado</th><th>Prioridad</th><th>Categoría</th><th>Creador</th><th></th></tr>
+      <tr><th>ID</th><th>Título</th><th>Estado</th><th>Prioridad</th><th>Técnico</th><th>Vence</th><th>Solicitante</th><th></th></tr>
     </thead>
     <tbody>
       <tr *ngFor="let ticket of p.content">
         <td>{{ ticket.id }}</td>
-        <td>{{ ticket.title }}</td>
-        <td><span class="etiqueta">{{ ticket.status }}</span></td>
-        <td>{{ ticket.priority }}</td>
-        <td>{{ ticket.category }}</td>
+        <td>{{ ticket.title }}<br><small class="suave">{{ ticket.category }}</small></td>
+        <td><span class="etiqueta" [ngClass]="clase('estado', ticket.status)">{{ estados[ticket.status] }}</span></td>
+        <td><span class="etiqueta" [ngClass]="clase('prioridad', ticket.priority)">{{ prioridades[ticket.priority] }}</span></td>
+        <td>{{ ticket.assignee ?? '—' }}</td>
+        <td>
+          {{ ticket.dueAt | date: 'dd/MM HH:mm' }}<br>
+          <span class="etiqueta" [ngClass]="clase('sla', ticket.slaStatus)">{{ sla[ticket.slaStatus] }}</span>
+        </td>
         <td>{{ ticket.creator }}</td>
         <td><a [routerLink]="['/tickets', ticket.id]">Ver</a></td>
       </tr>
       <tr *ngIf="p.content.length === 0">
-        <td colspan="7">No hay tickets con ese filtro.</td>
+        <td colspan="8">No hay tickets con ese filtro.</td>
       </tr>
     </tbody>
   </table>

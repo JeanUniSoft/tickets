@@ -14,6 +14,14 @@ export interface Ticket {
   version: number;
   createdAt: string;
   updatedAt: string;
+  // Procesos de negocio
+  assignee: string | null;
+  dueAt: string;
+  slaStatus: string;
+  resolution: string | null;
+  resolvedAt: string | null;
+  closedAt: string | null;
+  reopenCount: number;
 }
 
 export interface PaginaTickets {
@@ -39,6 +47,16 @@ export interface Comentario {
   createdAt: string;
 }
 
+export interface PasoHistorial {
+  id: number;
+  action: string;
+  fromStatus: string | null;
+  toStatus: string;
+  actor: string;
+  note: string | null;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -49,11 +67,14 @@ export class TicketsRest {
 
   private urlTickets = URL_API + '/tickets';
 
-  // GET /tickets?status=&page=&size=  (TicketController)
-  getTickets(status: string, page: number, size: number): Observable<PaginaTickets> {
+  // GET /tickets?status=&mine=&page=&size=  (TicketController). mine=true -> bandeja del técnico
+  getTickets(status: string, page: number, size: number, mine = false): Observable<PaginaTickets> {
     let url = this.urlTickets + '?page=' + page + '&size=' + size;
     if (status) {
       url += '&status=' + status;
+    }
+    if (mine) {
+      url += '&mine=true';
     }
     return this.http.get<PaginaTickets>(url, { headers: this.auth.cabeceras() });
   }
@@ -63,14 +84,32 @@ export class TicketsRest {
     return this.http.get<Ticket>(this.urlTickets + '/' + id, { headers: this.auth.cabeceras() });
   }
 
-  // POST /tickets  (TicketController)
+  // Flujo 1 (registro) · POST /tickets  (TicketController)
   crearTicket(nuevo: NuevoTicket): Observable<Ticket> {
     return this.http.post<Ticket>(this.urlTickets, nuevo, { headers: this.auth.cabeceras() });
   }
 
-  // PUT /tickets/{id}/status  (TicketController, solo ADMIN)
-  cambiarEstado(id: number, status: string, version: number): Observable<Ticket> {
-    return this.http.put<Ticket>(this.urlTickets + '/' + id + '/status', { status: status, version: version },
+  // Flujo 1 (asignación) · PUT /tickets/{id}/assignment  (solo ADMIN)
+  asignar(id: number, assigneeId: number, version: number): Observable<Ticket> {
+    return this.http.put<Ticket>(this.urlTickets + '/' + id + '/assignment',
+      { assigneeId: assigneeId, version: version }, { headers: this.auth.cabeceras() });
+  }
+
+  // Flujo 1 (resolución) · PUT /tickets/{id}/resolution  (técnico asignado)
+  resolver(id: number, resolution: string, version: number): Observable<Ticket> {
+    return this.http.put<Ticket>(this.urlTickets + '/' + id + '/resolution',
+      { resolution: resolution, version: version }, { headers: this.auth.cabeceras() });
+  }
+
+  // Flujo 1 (resolución) · PUT /tickets/{id}/confirmation  (solicitante)
+  confirmar(id: number, accepted: boolean, comment: string, version: number): Observable<Ticket> {
+    return this.http.put<Ticket>(this.urlTickets + '/' + id + '/confirmation',
+      { accepted: accepted, comment: comment, version: version }, { headers: this.auth.cabeceras() });
+  }
+
+  // GET /tickets/{id}/history  (trazabilidad de los procesos)
+  getHistorial(id: number): Observable<PasoHistorial[]> {
+    return this.http.get<PasoHistorial[]>(this.urlTickets + '/' + id + '/history',
       { headers: this.auth.cabeceras() });
   }
 

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -10,8 +10,12 @@ export interface Credenciales {
   password: string;
 }
 
+// POST /auth/login devuelve el token y, además, quién es y qué roles tiene
 export interface TokenResponse {
   token: string;
+  username: string;
+  fullName: string;
+  roles: string[];
 }
 
 @Injectable({
@@ -21,24 +25,36 @@ export class AuthRest {
 
   private http = inject(HttpClient);
 
-  // Usuario con sesión iniciada ('' si no hay). Es un signal para que el menú se actualice solo.
+  // Usuario con sesión iniciada ('' si no hay). Son signals para que el menú se actualice solo.
   usuario = signal<string>(localStorage.getItem('usuario') ?? '');
+  nombre = signal<string>(localStorage.getItem('nombre') ?? '');
+  roles = signal<string[]>(JSON.parse(localStorage.getItem('roles') ?? '[]'));
+
+  // Los roles solo deciden qué botones se muestran: la seguridad real la aplica el backend
+  esAdmin = computed(() => this.roles().includes('ROLE_ADMIN'));
+  esTecnico = computed(() => this.roles().includes('ROLE_AGENT'));
+  rolVisible = computed(() => (this.esAdmin() ? 'Mesa de ayuda' : this.esTecnico() ? 'Técnico' : 'Solicitante'));
 
   // POST /auth/login  (AuthController)
   login(credenciales: Credenciales): Observable<TokenResponse> {
     return this.http.post<TokenResponse>(URL_API + '/auth/login', credenciales);
   }
 
-  guardarSesion(username: string, token: string) {
-    localStorage.setItem('token', token);
-    localStorage.setItem('usuario', username);
-    this.usuario.set(username);
+  guardarSesion(respuesta: TokenResponse) {
+    localStorage.setItem('token', respuesta.token);
+    localStorage.setItem('usuario', respuesta.username);
+    localStorage.setItem('nombre', respuesta.fullName);
+    localStorage.setItem('roles', JSON.stringify(respuesta.roles));
+    this.usuario.set(respuesta.username);
+    this.nombre.set(respuesta.fullName);
+    this.roles.set(respuesta.roles);
   }
 
   cerrarSesion() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
+    ['token', 'usuario', 'nombre', 'roles'].forEach((clave) => localStorage.removeItem(clave));
     this.usuario.set('');
+    this.nombre.set('');
+    this.roles.set([]);
   }
 
   // Cabecera que exige el backend en todas las operaciones protegidas: Authorization: Bearer <token>
@@ -57,7 +73,8 @@ export function mensajeError(err: HttpErrorResponse): string {
     return err.error?.detail ?? 'Sesión no iniciada o vencida. Inicia sesión nuevamente.';
   }
   if (err.status === 403) {
-    return 'No tienes permiso para esta operación (solo ADMIN).';
+    // Los pasos de los procesos explican por qué no te corresponde (por ejemplo, "Solo el técnico asignado...")
+    return err.error?.detail ?? 'No tienes permiso para esta operación.';
   }
   let mensaje = err.error?.detail ?? 'Error ' + err.status;
   const campos = err.error?.errors;
