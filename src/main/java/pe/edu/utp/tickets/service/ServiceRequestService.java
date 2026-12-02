@@ -1,13 +1,14 @@
 package pe.edu.utp.tickets.service;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Objects;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import pe.edu.utp.tickets.dto.ApprovalRequest;
+import pe.edu.utp.tickets.dto.PageResponse;
 import pe.edu.utp.tickets.dto.RejectionRequest;
 import pe.edu.utp.tickets.dto.ServiceRequestCreate;
 import pe.edu.utp.tickets.dto.ServiceRequestResponse;
@@ -68,11 +69,12 @@ public class ServiceRequestService {
         return ServiceRequestResponse.from(saved);
     }
 
-    /** ADMIN ve todas (bandeja de aprobaciones); los demás, solo las suyas. */
-    public List<ServiceRequestResponse> findAll(RequestStatus status, String username, boolean admin) {
-        return requestRepository.search(admin ? null : username, status).stream()
-                .map(ServiceRequestResponse::from)
-                .toList();
+    /** ADMIN ve todas (bandeja de aprobaciones); los demás, solo las suyas. Paginado, en orden de llegada. */
+    public PageResponse<ServiceRequestResponse> findAll(RequestStatus status, String username, boolean admin,
+            Pageable pageable) {
+        return PageResponse.from(requestRepository
+                .search(admin ? null : username, status, Paging.withFixedOrder(pageable))
+                .map(ServiceRequestResponse::from));
     }
 
     public ServiceRequestResponse findById(Long id, String username, boolean admin) {

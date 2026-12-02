@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthRest, URL_API } from './auth-rest';
+import { Pagina } from './pagina';
 
 export interface Ticket {
   id: number;
@@ -24,13 +25,7 @@ export interface Ticket {
   reopenCount: number;
 }
 
-export interface PaginaTickets {
-  content: Ticket[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-}
+export type PaginaTickets = Pagina<Ticket>;
 
 export interface NuevoTicket {
   title: string;

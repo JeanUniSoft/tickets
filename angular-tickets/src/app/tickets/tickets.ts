@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { NgForm, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Paginador } from '../paginador/paginador';
 import { PaginaTickets, TicketsRest } from '../servicios/tickets-rest';
 import { AuthRest, mensajeError } from '../servicios/auth-rest';
 import { ESTADOS, PRIORIDADES, SLA, clase } from '../servicios/etiquetas';
@@ -10,7 +11,7 @@ import { ESTADOS, PRIORIDADES, SLA, clase } from '../servicios/etiquetas';
 // Un técnico abre por defecto su bandeja (mine=true): los tickets que tiene asignados (flujo 2, asignación)
 @Component({
   selector: 'app-tickets',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, Paginador],
   templateUrl: './tickets.html',
   styleUrl: './tickets.css',
 })

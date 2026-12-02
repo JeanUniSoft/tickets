@@ -4,11 +4,13 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import pe.edu.utp.tickets.dto.AgentSatisfactionResponse;
 import pe.edu.utp.tickets.dto.FollowUpRequest;
+import pe.edu.utp.tickets.dto.PageResponse;
 import pe.edu.utp.tickets.dto.SurveyRequest;
 import pe.edu.utp.tickets.dto.SurveyResponse;
 import pe.edu.utp.tickets.exception.ConflictException;
@@ -88,11 +90,12 @@ public class SurveyService {
         return surveyRepository.findByTicketId(ticketId).map(SurveyResponse::from);
     }
 
-    /** ADMIN ve todas; un técnico solo las suyas. pendingOnly = las que esperan seguimiento. */
-    public List<SurveyResponse> findAll(boolean pendingOnly, String username, boolean admin) {
-        return surveyRepository.search(admin ? null : username, pendingOnly).stream()
-                .map(SurveyResponse::from)
-                .toList();
+    /** ADMIN ve todas; un técnico solo las suyas. pendingOnly = las que esperan seguimiento. Paginado. */
+    public PageResponse<SurveyResponse> findAll(boolean pendingOnly, String username, boolean admin,
+            Pageable pageable) {
+        return PageResponse.from(surveyRepository
+                .search(admin ? null : username, pendingOnly, Paging.withFixedOrder(pageable))
+                .map(SurveyResponse::from));
     }
 
     public List<AgentSatisfactionResponse> summary() {

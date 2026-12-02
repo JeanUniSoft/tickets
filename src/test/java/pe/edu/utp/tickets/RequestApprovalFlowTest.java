@@ -244,11 +244,37 @@ class RequestApprovalFlowTest extends BaseIntegrationTest {
 
         mockMvc.perform(get(API + "/requests").header("Authorization", bearer("ana")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].requester").value("ana"));
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].requester").value("ana"));
         mockMvc.perform(get(API + "/requests?status=PENDING").header("Authorization", bearer("admin")))
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.totalElements").value(2));
         mockMvc.perform(get(API + "/requests/{id}", deAna.getId()).header("Authorization", bearer("carlos")))
                 .andExpect(status().isForbidden());
+    }
+
+    // Entrada:         3 solicitudes pendientes; el admin pide páginas de 2
+    // Salida esperada: página 0 con las 2 más antiguas, página 1 con la tercera; totales 3 y 2 páginas;
+    //                  ?sort= se rechaza con 400 porque el orden (por llegada) lo fija el negocio
+    @Test
+    @DisplayName("CP-59 GET /requests está paginado y respeta el orden de llegada entre páginas")
+    void list_isPaginated() throws Exception {
+        ServiceRequest primera = solicitudDe(ana, "100.00");
+        ServiceRequest segunda = solicitudDe(ana, "200.00");
+        ServiceRequest tercera = solicitudDe(carlos, "300.00");
+
+        mockMvc.perform(get(API + "/requests?status=PENDING&page=0&size=2").header("Authorization", bearer("admin")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(primera.getId()))
+                .andExpect(jsonPath("$.content[1].id").value(segunda.getId()));
+        mockMvc.perform(get(API + "/requests?status=PENDING&page=1&size=2").header("Authorization", bearer("admin")))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(tercera.getId()));
+        mockMvc.perform(get(API + "/requests?sort=estimatedCost,desc").header("Authorization", bearer("admin")))
+                .andExpect(status().isBadRequest());
     }
 }

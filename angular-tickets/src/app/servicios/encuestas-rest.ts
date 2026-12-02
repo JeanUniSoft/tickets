@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthRest, URL_API } from './auth-rest';
+import { Pagina } from './pagina';
 
 // Flujo 3 · Encuesta de satisfacción y seguimiento
 export interface Encuesta {
@@ -48,10 +49,10 @@ export class EncuestasRest {
       { headers: this.auth.cabeceras() });
   }
 
-  // GET /surveys?pending=  (ADMIN todas, técnico las suyas)
-  getEncuestas(soloPendientes: boolean): Observable<Encuesta[]> {
-    return this.http.get<Encuesta[]>(URL_API + '/surveys?pending=' + soloPendientes,
-      { headers: this.auth.cabeceras() });
+  // GET /surveys?pending=&page=&size=  (ADMIN todas, técnico las suyas; las más recientes primero)
+  getEncuestas(soloPendientes: boolean, page: number, size: number): Observable<Pagina<Encuesta>> {
+    const params = new HttpParams().set('pending', soloPendientes).set('page', page).set('size', size);
+    return this.http.get<Pagina<Encuesta>>(URL_API + '/surveys', { headers: this.auth.cabeceras(), params });
   }
 
   // GET /surveys/summary  (promedio por técnico)

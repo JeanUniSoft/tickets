@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthRest, URL_API } from './auth-rest';
+import { Pagina } from './pagina';
 
 // Flujo 1 · Solicitud de requerimiento con aprobación
 export interface Solicitud {
@@ -39,10 +40,14 @@ export class SolicitudesRest {
 
   private urlSolicitudes = URL_API + '/requests';
 
-  // GET /requests?status=  -> ADMIN: bandeja de aprobaciones; los demás: sus solicitudes
-  getSolicitudes(status: string): Observable<Solicitud[]> {
-    const url = status ? this.urlSolicitudes + '?status=' + status : this.urlSolicitudes;
-    return this.http.get<Solicitud[]>(url, { headers: this.auth.cabeceras() });
+  // GET /requests?status=&page=&size=  -> ADMIN: bandeja de aprobaciones; los demás: sus solicitudes
+  // HttpParams arma y codifica la query string (sin concatenar a mano)
+  getSolicitudes(status: string, page: number, size: number): Observable<Pagina<Solicitud>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<Pagina<Solicitud>>(this.urlSolicitudes, { headers: this.auth.cabeceras(), params });
   }
 
   // GET /requests/{id}

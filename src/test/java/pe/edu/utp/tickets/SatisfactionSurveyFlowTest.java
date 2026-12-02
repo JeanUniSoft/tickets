@@ -142,8 +142,8 @@ class SatisfactionSurveyFlowTest extends BaseIntegrationTest {
 
         mockMvc.perform(get(API + "/surveys?pending=true").header("Authorization", bearer("admin")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].rating").value(1));
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].rating").value(1));
     }
 
     // Entrada:         admin registra el seguimiento; luego intenta registrarlo otra vez
@@ -191,5 +191,21 @@ class SatisfactionSurveyFlowTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$[0].lowRatings").value(1));
         mockMvc.perform(get(API + "/surveys/summary").header("Authorization", bearer("ana")))
                 .andExpect(status().isForbidden());
+    }
+
+    // Entrada:         una encuesta; se pide size=500 y luego ?sort=rating
+    // Salida esperada: el tamaño se limita a 100 (máximo global); el sort se rechaza con 400
+    @Test
+    @DisplayName("CP-60 GET /surveys está paginado: tamaño máximo 100 y orden fijo")
+    void list_isPaginated() throws Exception {
+        encuestaBaja();
+
+        mockMvc.perform(get(API + "/surveys?page=0&size=500").header("Authorization", bearer("admin")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1));
+        mockMvc.perform(get(API + "/surveys?sort=rating").header("Authorization", bearer("admin")))
+                .andExpect(status().isBadRequest());
     }
 }

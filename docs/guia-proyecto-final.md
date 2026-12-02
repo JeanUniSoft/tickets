@@ -76,7 +76,7 @@ Un CRUD solo guarda lo que el usuario escribe. Estos flujos **deciden**:
 | 3 | Angular | `ticket-detalle` (encuesta), `satisfaccion`, `encuestas-rest.ts` | Selector de estrellas con formulario reactivo; resumen por técnico; formulario de seguimiento. |
 | Todos | Migraciones | `V3__business_processes.sql`, `V4__requests_and_surveys.sql` | Tablas nuevas con `CHECK`, `UNIQUE` (una encuesta por ticket, un ticket por solicitud) e índices en las claves foráneas. |
 | Todos | Errores | `exception/GlobalExceptionHandler` | 409 regla de negocio, 403 si el paso es de otra persona, 400 validación. |
-| Todos | Pruebas | `BusinessProcessesTest`, `RequestApprovalFlowTest`, `SatisfactionSurveyFlowTest`, `model/*Test` | `./gradlew test` → **81 pruebas**, todas en verde. |
+| Todos | Pruebas | `BusinessProcessesTest`, `RequestApprovalFlowTest`, `SatisfactionSurveyFlowTest`, `model/*Test` | `./gradlew test` → **83 pruebas**, todas en verde. |
 
 ## Preguntas probables y respuestas
 
@@ -97,6 +97,12 @@ Un CRUD solo guarda lo que el usuario escribe. Estos flujos **deciden**:
 **Si el frontend oculta los botones, ¿para qué validar en el backend?** — Ocultar botones es solo usabilidad. Cualquiera puede llamar a la API con curl o Postman. La seguridad real está en `@PreAuthorize` y en las comprobaciones del servicio (`isAssignedTo`, `isCreatedBy`, `isRequestedBy`).
 
 **¿Qué hace `@Transactional`?** — Todo lo de un paso se guarda junto: si falla el historial, se revierte el cambio. En las lecturas se usa `readOnly = true`.
+
+**¿Los listados están paginados?** — Sí, los tres que crecen: `GET /tickets`, `GET /requests` y `GET /surveys` reciben `?page=&size=` y devuelven el mismo `PageResponse` (`content`, `page`, `size`, `totalElements`, `totalPages`). Por defecto 20 por página y nunca más de 100 (`spring.data.web.pageable.max-page-size=100`), así nadie puede pedir toda la tabla de una vez. En el repositorio la consulta devuelve `Page<T>` con un `countQuery` aparte, sin joins, para el total. En Angular, las tres pantallas usan el mismo componente `app-paginador` y el tipo genérico `Pagina<T>` (pruebas CP-59 y CP-60).
+
+**¿Por qué en solicitudes y encuestas no se puede ordenar con `?sort=`?** — Porque el orden es una regla del negocio, no una preferencia: las aprobaciones se atienden por orden de llegada (las más antiguas primero) y las encuestas muestran lo más reciente. Si el cliente manda `sort`, `Paging.withFixedOrder` responde 400 en vez de ignorarlo en silencio. En `/tickets` sí se puede ordenar, pero solo por campos permitidos (`validateSort`).
+
+**No se pagina** el historial, los comentarios, las categorías ni el resumen por técnico: son listas acotadas (de un ticket, un catálogo o un resultado agrupado).
 
 **¿Qué es `@EntityGraph`?** — Le dice a JPA que traiga en la misma consulta las relaciones `LAZY` (solicitante, aprobador, ticket, técnico). Así se evita el problema N+1 al listar.
 

@@ -21,7 +21,7 @@
   </section>
 </div>
 
-<form class="tarjeta en-linea" (ngSubmit)="cargar()">
+<form class="tarjeta en-linea" (ngSubmit)="cargar(0)">
   <div class="campo casilla">
     <label><input type="checkbox" name="soloPendientes" [(ngModel)]="soloPendientes"> Solo las que esperan seguimiento</label>
   </div>
@@ -50,12 +50,13 @@
   <p class="aviso malo" *ngIf="errorSeguimiento()">{{ errorSeguimiento() }}</p>
 </section>
 
+<div *ngIf="pagina() as p">
 <table>
   <thead>
     <tr><th>Ticket</th><th>Calificación</th><th>Comentario</th><th>Técnico</th><th>Seguimiento</th><th></th></tr>
   </thead>
   <tbody>
-    <tr *ngFor="let e of encuestas()">
+    <tr *ngFor="let e of p.content">
       <td><a [routerLink]="['/tickets', e.ticketId]">#{{ e.ticketId }}</a><br><small class="suave">{{ e.ticketTitle }}</small></td>
       <td><span class="estrellas">{{ estrellas(e.rating) }}</span><br><small class="suave">{{ notas[e.rating] }} · {{ e.respondent }}</small></td>
       <td>{{ e.comment ?? '—' }}</td>
@@ -67,8 +68,11 @@
       </td>
       <td><button type="button" class="secundario" *ngIf="e.followUpPending && auth.esAdmin()" (click)="elegir(e)">Registrar</button></td>
     </tr>
-    <tr *ngIf="encuestas().length === 0">
+    <tr *ngIf="p.content.length === 0">
       <td colspan="6">No hay encuestas con ese filtro.</td>
     </tr>
   </tbody>
 </table>
+
+<app-paginador [pagina]="p" unidad="encuestas" (irA)="cargar($event)" />
+</div>

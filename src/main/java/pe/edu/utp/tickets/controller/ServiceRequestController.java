@@ -1,8 +1,8 @@
 package pe.edu.utp.tickets.controller;
 
-import java.util.List;
-
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import pe.edu.utp.tickets.config.ApiPaths;
 import pe.edu.utp.tickets.dto.ApprovalRequest;
+import pe.edu.utp.tickets.dto.PageResponse;
 import pe.edu.utp.tickets.dto.RejectionRequest;
 import pe.edu.utp.tickets.dto.ServiceRequestCreate;
 import pe.edu.utp.tickets.dto.ServiceRequestResponse;
@@ -36,11 +37,12 @@ public class ServiceRequestController {
         this.requestService = requestService;
     }
 
-    // GET /requests?status=PENDING -> ADMIN: bandeja de aprobaciones; los demás: sus solicitudes
+    // GET /requests?status=PENDING&page=0&size=10 -> ADMIN: bandeja de aprobaciones; los demás: sus solicitudes
+    // 20 por página si no se indica (máximo 100, ver application.properties). El orden es fijo: por llegada.
     @GetMapping
-    public List<ServiceRequestResponse> findAll(@RequestParam(required = false) RequestStatus status,
-            Authentication authentication) {
-        return requestService.findAll(status, authentication.getName(), isAdmin(authentication));
+    public PageResponse<ServiceRequestResponse> findAll(@RequestParam(required = false) RequestStatus status,
+            @PageableDefault(size = 20) Pageable pageable, Authentication authentication) {
+        return requestService.findAll(status, authentication.getName(), isAdmin(authentication), pageable);
     }
 
     @GetMapping("/{id}")

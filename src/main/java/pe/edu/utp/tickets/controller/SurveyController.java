@@ -3,6 +3,8 @@ package pe.edu.utp.tickets.controller;
 import java.util.List;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import pe.edu.utp.tickets.config.ApiPaths;
 import pe.edu.utp.tickets.dto.AgentSatisfactionResponse;
 import pe.edu.utp.tickets.dto.FollowUpRequest;
+import pe.edu.utp.tickets.dto.PageResponse;
 import pe.edu.utp.tickets.dto.SurveyRequest;
 import pe.edu.utp.tickets.dto.SurveyResponse;
 import pe.edu.utp.tickets.service.SurveyService;
@@ -51,13 +54,14 @@ public class SurveyController {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
-    // GET /surveys?pending=true -> las que esperan seguimiento. ADMIN ve todas; un técnico, las suyas
+    // GET /surveys?pending=true&page=0&size=10 -> las que esperan seguimiento. ADMIN ve todas; un técnico, las suyas
+    // 20 por página si no se indica (máximo 100). El orden es fijo: las más recientes primero.
     @GetMapping("/surveys")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
-    public List<SurveyResponse> findAll(@RequestParam(defaultValue = "false") boolean pending,
-            Authentication authentication) {
+    public PageResponse<SurveyResponse> findAll(@RequestParam(defaultValue = "false") boolean pending,
+            @PageableDefault(size = 20) Pageable pageable, Authentication authentication) {
         return surveyService.findAll(pending, authentication.getName(),
-                ServiceRequestController.isAdmin(authentication));
+                ServiceRequestController.isAdmin(authentication), pageable);
     }
 
     // Promedio por técnico (consulta JPQL con agregados)

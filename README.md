@@ -90,7 +90,7 @@ Todas las rutas van bajo el prefijo `/api/v1`.
 | 13 | `PUT /tickets/{id}/confirmation` | `TicketController` | El solicitante | Flujo 2 (resolución): acepta (cierra) o rechaza (reabre) |
 | 14 | `GET /tickets/{id}/history` | `TicketController` | Con token | Historial del ticket (los 3 flujos) |
 | 15 | `GET /users/agents` | `UserController` | Solo ADMIN | Técnicos para el combo de asignación |
-| 16 | `GET /requests?status=` | `ServiceRequestController` | Con token | Flujo 1: ADMIN ve todas; los demás, solo las suyas |
+| 16 | `GET /requests?status=&page=&size=` | `ServiceRequestController` | Con token | Flujo 1: lista paginada en orden de llegada. ADMIN ve todas; los demás, solo las suyas |
 | 17 | `GET /requests/{id}` | `ServiceRequestController` | ADMIN o el solicitante | Flujo 1: detalle de una solicitud |
 | 18 | `POST /requests` | `ServiceRequestController` | Con token | Flujo 1: registra una solicitud `PENDING` |
 | 19 | `PUT /requests/{id}/approval` | `ServiceRequestController` | Solo ADMIN | Flujo 1: aprueba y genera el ticket |
@@ -98,7 +98,7 @@ Todas las rutas van bajo el prefijo `/api/v1`.
 | 21 | `PUT /requests/{id}/cancellation` | `ServiceRequestController` | El solicitante | Flujo 1: retira la solicitud |
 | 22 | `POST /tickets/{ticketId}/survey` | `SurveyController` | El solicitante | Flujo 3: califica un ticket cerrado |
 | 23 | `GET /tickets/{ticketId}/survey` | `SurveyController` | Con token | Flujo 3: la encuesta del ticket (204 si no hay) |
-| 24 | `GET /surveys?pending=` | `SurveyController` | ADMIN o AGENT | Flujo 3: encuestas (un técnico ve las suyas) |
+| 24 | `GET /surveys?pending=&page=&size=` | `SurveyController` | ADMIN o AGENT | Flujo 3: encuestas paginadas, las más recientes primero (un técnico ve las suyas) |
 | 25 | `GET /surveys/summary` | `SurveyController` | ADMIN o AGENT | Flujo 3: promedio por técnico |
 | 26 | `PUT /surveys/{id}/follow-up` | `SurveyController` | Solo ADMIN | Flujo 3: registra el seguimiento de una nota baja |
 
@@ -262,11 +262,11 @@ Repetir el `PUT` con la misma `version` responde **409**: otra persona (tú mism
 ./gradlew cleanTest test
 ```
 
-Son **81 pruebas**: 22 unitarias (servicios con Mockito y reglas de las entidades `Ticket`, `ServiceRequest` y `SatisfactionSurvey`, sin levantar Spring), 58 de integración (aplicación completa con MockMvc y H2 en memoria) y `contextLoads`. Por flujo:
+Son **83 pruebas**: 22 unitarias (servicios con Mockito y reglas de las entidades `Ticket`, `ServiceRequest` y `SatisfactionSurvey`, sin levantar Spring), 60 de integración (aplicación completa con MockMvc y H2 en memoria) y `contextLoads`. Por flujo:
 
-- Flujo 1: `RequestApprovalFlowTest` (CP-40 a CP-50) y `model/RequestAndSurveyRulesTest` (UT-17 a UT-19).
+- Flujo 1: `RequestApprovalFlowTest` (CP-40 a CP-50 y CP-59, paginación) y `model/RequestAndSurveyRulesTest` (UT-17 a UT-19).
 - Flujo 2: `BusinessProcessesTest` (CP-22 a CP-39) y `model/TicketTest` (UT-10 a UT-16).
-- Flujo 3: `SatisfactionSurveyFlowTest` (CP-51 a CP-58) y `model/RequestAndSurveyRulesTest` (UT-20 a UT-22). No necesitan la aplicación corriendo ni conexión a la base real.
+- Flujo 3: `SatisfactionSurveyFlowTest` (CP-51 a CP-58 y CP-60, paginación) y `model/RequestAndSurveyRulesTest` (UT-20 a UT-22). No necesitan la aplicación corriendo ni conexión a la base real.
 
 ```bash
 ./gradlew test --tests '*ServiceTest'      # solo las unitarias
